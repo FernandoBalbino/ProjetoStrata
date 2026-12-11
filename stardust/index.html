@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treino Stardust Synchron</title>
+<meta name="claude:search" content="Simulador de treino para o deck Stardust / Synchron do Duel Links, com campo de Speed Duel (3 zonas de monstro, 3 de magia e armadilha e zona extra). Cada combo mostra as cartas reais e é animado passo a passo com setas numeradas, ativação da skill Bonds of the Converging Stars e o campo final. Tem modo livre jogável com Synchro Summon e skill, além de explicações sobre Shamisen Samsara Sorrowcat, Phonon Pulse Dragon e variantes da lista.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Saira+Semi+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool for a card game, energetic but clear
+   IDEA a Speed Duel playmat seen from the duelist's seat, with a coach's notes beside it
+   PICTURE the live field itself: zones, cards moving, numbered arrows for each action
+   COLOUR night-blue mat, Crimson red for arrows and badges, Stardust silver for synchros
+   TYPE Saira Semi Condensed for card names and titles + Inter for text
+   LAYOUT laptop: field left, steps right; phone: field first, steps and controls below */
+:root{color-scheme:dark;--bg:#0d111d;--pn:#151b2b;--pn2:#1c2438;--ln:#2a3552;--ink:#eef2fa;--mu:#a3aec7;--acc:#ff4f3f;--acc2:#ffb4a9;--st:#bfe0ff;--f1:#1d2a4d;--f2:#0b1124}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Saira Semi Condensed',Inter,sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0}
+a{color:var(--st)}
+button{font:inherit;color:inherit}
+.b{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--pn2);color:var(--ink);font-weight:600;cursor:pointer}
+.b:hover{border-color:#4a5b86}.b:focus-visible,.cc:focus-visible,a:focus-visible{outline:2px solid var(--st);outline-offset:2px}
+.b.pri{background:var(--acc);border-color:var(--acc);color:#fff}.b[disabled]{opacity:.45;cursor:default}
+.b.sm{min-height:38px;padding:0 12px;font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px max(16px,3vw);background:#0a0e19;border-bottom:1px solid var(--ln)}
+.brand{font:800 20px/1 'Saira Semi Condensed',sans-serif;letter-spacing:-.01em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#bfe0ff 30%,#ff4f3f 70%,#7a1209);display:block}
+.nav{display:flex;flex-wrap:wrap;gap:6px}
+.nav a{padding:7px 12px;border-radius:999px;border:1px solid var(--ln);color:var(--mu);text-decoration:none;font-weight:600;font-size:14px}
+.nav a.on{background:var(--pn2);color:var(--ink);border-color:#4a5b86}
+section[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(16px,3vw) 40px}
+.lead{color:var(--mu);max-width:70ch;margin:8px 0 0}
+</style>
+<header class="top">
+  <a class="brand" href="#inicio"><i></i>Treino Stardust / Synchron</a>
+  <nav class="nav" id="nav">
+    <a href="#inicio" data-v="inicio">Combos</a>
+    <a href="#livre" data-v="livre">Campo livre</a>
+    <a href="#porque" data-v="porque">Shamisen e Phonon</a>
+    <a href="#variantes" data-v="variantes">Deck e variantes</a>
+  </nav>
+  <button class="b sm" type="button" id="nmt" aria-pressed="true">Nomes nas cartas: sim</button>
+</header>
+
+<style>
+.grp{margin-top:26px}.grp h2{font-size:24px;margin-bottom:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.cc{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;cursor:pointer;text-align:left}
+.cc:hover{border-color:#4a5b86}
+.cc h3{font-size:19px}.cc p{margin:0;color:var(--mu);font-size:14px}
+.tagr{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--pn2);color:var(--mu);border:1px solid var(--ln)}
+.tag.n7{color:#fff;background:#7a1f17;border-color:#b23a2c}.tag.rec{color:#0d111d;background:var(--st);border-color:var(--st)}
+.fl{font-size:13px;color:var(--ink)}.fl b{color:var(--st);font-weight:700}
+.note{font-size:13px;color:var(--mu);margin-top:22px;max-width:80ch}
+</style>
+<section id="v-inicio" class="wrap">
+  <h1 style="font-size:clamp(30px,5vw,46px)">Escolha o combo para treinar</h1>
+  <p class="lead">Lista do N7aster (King of Games, dezembro de 2026) com a skill Bonds of the Converging Stars. Cada combo mostra o campo final e anda passo a passo, com setas numeradas na ordem das ações.</p>
+  <div id="home"></div>
+  <p class="note">Toque em qualquer carta para ver a imagem grande, o efeito resumido em português e o link para a página dela no Duel Links Meta. Imagens das cartas: banco de dados do YGOPRODeck. Yu-Gi-Oh! e as cartas pertencem à Konami; este é um site de estudo feito por fã.</p>
+</section>
+
+<style>
+.cv{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1240px;margin:0 auto;padding:12px max(12px,2vw) 30px}
+@media(min-width:960px){.cv{grid-template-columns:minmax(0,580px) minmax(0,1fr);align-items:start}.pn{position:sticky;top:70px;max-height:calc(100vh - 86px);overflow:auto}}
+.bw{position:relative;background:radial-gradient(120% 75% at 50% 55%,var(--f1),var(--f2));border:1px solid var(--ln);border-radius:18px;padding:8px;touch-action:manipulation;user-select:none}
+.bd{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.z{position:relative;aspect-ratio:59/86;border:1px solid rgba(160,190,255,.22);border-radius:7px;background:rgba(120,150,220,.05)}
+.z.o{border-color:rgba(255,130,120,.22);background:rgba(255,90,80,.04)}
+.z.emz{border-style:dashed;border-color:rgba(191,224,255,.45)}
+.z.pile{border-color:rgba(160,190,255,.12);background:rgba(0,0,0,.18);cursor:pointer}
+.z.nob{border:0;background:none}
+.zl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:700 10px/1.1 Inter;color:rgba(200,215,245,.38);padding:2px}
+.z.pick{outline:2px dashed var(--st);outline-offset:1px;background:rgba(191,224,255,.16);cursor:pointer}
+.cnt{position:absolute;right:2px;bottom:2px;z-index:3;background:rgba(0,0,0,.72);font:700 11px/1 Inter;padding:3px 5px;border-radius:8px;color:#fff}
+.pl{position:absolute;left:0;right:0;top:0;z-index:3;text-align:center;font:800 9px/1.5 Inter;color:#dfe6f5;text-shadow:0 1px 2px #000;background:linear-gradient(rgba(5,8,15,.8),rgba(5,8,15,0));border-radius:7px 7px 0 0}
+.cw{position:absolute;inset:2px;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.cd{position:absolute;inset:0;border-radius:6px;container-type:inline-size;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.25);cursor:pointer}
+.cd::before{content:'';position:absolute;left:8%;right:8%;top:20%;bottom:20%;border-radius:4px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.04));}
+.cd .nm{position:absolute;left:5%;right:5%;top:34%;text-align:center;font:800 15cqw/1 'Saira Semi Condensed',sans-serif;word-break:break-word;hyphens:auto}
+.cd.sm .nm{font-size:12.5cqw}
+.cd .lv{position:absolute;left:6%;top:4%;font:800 14cqw/1 Inter}
+.cd .lv.mod{background:#ffe066;color:#141414;border-radius:3px;padding:0 3%}
+.cd .tun{position:absolute;right:6%;top:4%;font:800 11cqw/1 Inter;padding:2% 5%;border-radius:3px;background:rgba(0,0,0,.4);color:#fff}
+.cd .stt{position:absolute;left:0;right:0;bottom:4%;text-align:center;font:700 11cqw/1 Inter}
+.t-eff{background:linear-gradient(160deg,#f4a456,#c5602a 60%,#8a3a14);color:#200f04}
+.t-syn{background:linear-gradient(160deg,#fff,#d6dce9 55%,#9ea9c0);color:#121827}
+.t-tok{background:linear-gradient(160deg,#c3c8d4,#7e8698);color:#111}
+.t-sp{background:linear-gradient(160deg,#41cdb8,#13806e);color:#03211b}
+.t-tr{background:linear-gradient(160deg,#e45fae,#8b1d60);color:#fff}
+.t-op{background:linear-gradient(160deg,#87394b,#3d1520);color:#ffe1e6}
+.cd.down{background:repeating-linear-gradient(45deg,#3b2818 0 6px,#4d3321 6px 12px)}
+.cd.down::before{left:24%;right:24%;top:30%;bottom:30%;border-radius:50%;background:none;border:2px solid rgba(255,210,170,.4)}
+.cd.down>*{visibility:hidden}.cd.down.own>.nm{visibility:visible;color:#f6dcc2;opacity:.75}
+.cw.def .cd{transform:rotate(-90deg) scale(.7)}
+.cd.img{background:#0b0b0b}.cd.img::before{display:none}.cd.img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cd.img .lv,.cd.img .tun,.cd.img .stt{display:none}
+.cd.img .lv.mod{display:block;left:auto;right:5%;top:12%;font-size:15cqw;box-shadow:0 1px 3px #000}
+.cd.img .stt.mod{display:block;top:60%;bottom:auto;left:8%;right:8%;background:#ffe066;color:#111;border-radius:3px;padding:3% 0;font-size:12cqw}
+.cd.img .nm{top:auto;bottom:0;left:0;right:0;background:rgba(6,9,18,.82);color:#fff;font-size:11.5cqw;padding:4% 2% 5%;line-height:1}
+body.nonames .cd.img .nm,.mini .cd.img .nm{display:none}
+.cw.neg .cd{filter:grayscale(.75) brightness(.8)}
+.cw.hl .cd{box-shadow:0 0 0 2px var(--acc),0 0 14px rgba(255,79,63,.55)}
+.cw.sel .cd{box-shadow:0 0 0 3px var(--st),0 0 14px rgba(191,224,255,.6)}
+.mk{position:absolute;z-index:4;right:-5px;top:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:#fff;font:800 12px/22px Inter;text-align:center;font-style:normal;box-shadow:0 1px 3px #000;padding:0 4px}
+.tg{position:absolute;z-index:4;left:50%;bottom:-8px;transform:translateX(-50%);background:var(--st);color:#0d111d;font:800 10px/16px Inter;padding:0 6px;border-radius:8px;font-style:normal;white-space:nowrap}
+.tg.ng{background:#6b7590;color:#fff}
+.ctr{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:700 10px/1.25 Inter;color:var(--mu)}
+.ctr b{display:block;font:800 13px/1 'Saira Semi Condensed';color:var(--ink)}
+.hr{display:flex;align-items:center;gap:8px;margin-top:10px}
+.hand{flex:1;display:flex;gap:5px;overflow-x:auto;padding:8px 2px 4px;min-height:60px;scrollbar-width:thin}
+.hc{flex:0 0 clamp(58px,23%,96px);position:relative;aspect-ratio:59/86}
+.hand:empty::after{content:'Mão vazia';color:var(--mu);font-size:13px;align-self:center}
+.skb{flex:none;width:54px;height:54px;border-radius:50%;border:2px solid #ffc2b8;background:radial-gradient(circle at 40% 35%,#ff8a72,#c3281a 70%);color:#fff;font:800 12px/1 'Saira Semi Condensed';cursor:pointer;box-shadow:0 0 0 4px rgba(255,79,63,.18)}
+.lpb{flex:none;text-align:right;font:800 18px/1 'Saira Semi Condensed'}.lpb small{display:block;font:700 10px Inter;color:var(--mu)}
+.arw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:6}
+.arw path{fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round}
+.arw path.d{stroke-dasharray:5 5;stroke:#ff9a8e}
+.arw circle{fill:var(--acc);stroke:#fff;stroke-width:1.5}.arw text{fill:#fff;font:800 12px Inter;text-anchor:middle;dominant-baseline:central}
+.arw .fade{animation:fd .35s ease-out}@keyframes fd{from{opacity:0}to{opacity:1}}
+.skp{position:absolute;left:50%;top:44%;z-index:8;transform:translate(-50%,-50%) scale(.92);width:min(92%,430px);background:linear-gradient(135deg,#2a0d12,#5b1a20 55%,#2a0d12);border:2px solid #ff8f7c;border-radius:14px;padding:12px 14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.skp.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+.skp h4{margin:0 0 4px;font:800 13px Inter;color:#ffb4a9}.skp h3{font-size:20px;margin-bottom:6px}.skp p{margin:0;font-size:14px}
+.mini .zl{display:none}.mini{gap:3px}.mini .cnt,.mini .pl,.mini .mk,.mini .tg{display:none}
+.mini .cd .nm{font-size:13cqw}
+.mb{background:radial-gradient(120% 75% at 50% 55%,var(--f1),var(--f2));border-radius:12px;padding:6px;border:1px solid var(--ln)}
+</style>
+<section id="v-combo" hidden>
+  <div class="cv">
+    <div>
+      <div class="bw" id="bw"></div>
+      <p class="note" style="margin-top:8px">Setas numeradas mostram a ordem das ações do passo. O número na carta é a última ação que a envolveu.</p>
+    </div>
+    <aside class="pn" id="pn"></aside>
+  </div>
+</section>
+
+<style>
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pn h2{font-size:clamp(24px,3vw,30px)}
+.pn .goal{color:var(--mu);margin:0}
+.stp{background:var(--pn2);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.stp .k{font:700 12px Inter;color:var(--acc2)}.stp h3{font-size:21px;margin:2px 0 6px}.stp p{margin:0}
+.stp b{color:#fff}
+.chain{margin-top:8px;padding:8px 10px;border-left:3px solid var(--acc);background:rgba(255,79,63,.08);border-radius:0 8px 8px 0;font-size:14px}
+.tip{margin-top:8px;padding:8px 10px;border-left:3px solid var(--st);background:rgba(191,224,255,.08);border-radius:0 8px 8px 0;font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:0;background:var(--pn);padding:6px 0}
+.sl{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:2px}
+.sl button{background:none;border:0;padding:4px 2px;text-align:left;color:var(--mu);cursor:pointer;font-size:14px;min-height:30px}
+.sl li.on button{color:#fff;font-weight:700}.sl li.done button{color:#c6cfe2}
+.fin{border:1px solid #4a5b86;border-radius:12px;padding:12px;background:rgba(191,224,255,.05)}
+.fin h3{font-size:19px;margin-bottom:8px}
+details.more summary{cursor:pointer;color:var(--st);font-weight:600;min-height:32px}
+</style>
+
+<style>
+.sbx{max-width:1240px;margin:0 auto;padding:12px max(12px,2vw) 30px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:960px){.sbx{grid-template-columns:minmax(0,580px) minmax(0,1fr);align-items:start}.sbx .pn{position:sticky;top:70px}}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.stat{font-size:14px;color:var(--mu)}.stat b{color:var(--ink)}
+.bar{background:var(--pn2);border:1px solid #4a5b86;border-radius:12px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:8px}
+.bar .row{display:flex;flex-wrap:wrap;gap:6px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111829;border:1px solid #4a5b86;border-radius:12px;padding:10px 14px;z-index:70;max-width:min(92vw,520px);font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.sh{position:fixed;inset:0;z-index:60;background:rgba(4,7,14,.66);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.sh{align-items:center}}
+.shb{background:var(--pn);border:1px solid var(--ln);border-radius:16px 16px 0 0;width:min(560px,100%);max-height:84vh;overflow:auto;padding:14px 14px 18px;display:flex;flex-direction:column;gap:8px}
+@media(min-width:700px){.shb{border-radius:16px}}
+.shb h3{font-size:20px}.shb p{margin:0;color:var(--mu);font-size:14px}
+.shb .act{display:flex;flex-direction:column;gap:6px}
+.shb .act .b{text-align:left}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.tile{position:relative;aspect-ratio:59/86}
+.tile.on .cd{box-shadow:0 0 0 3px var(--st)}
+.insp{display:grid;grid-template-columns:180px minmax(0,1fr);gap:14px;align-items:start}
+.insp .tile{width:120px}.insp img.big{width:100%;border-radius:8px;display:block}
+@media(max-width:520px){.insp{grid-template-columns:minmax(0,1fr)}.insp img.big{max-width:260px;margin:0 auto}}
+.insp dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px}.insp dt{color:var(--mu)}.insp dd{margin:0}
+</style>
+<section id="v-livre" hidden>
+  <div class="sbx">
+    <div>
+      <div class="tools" id="tools">
+        <button class="b sm" data-a="new">Novo duelo</button>
+        <button class="b sm" data-a="draw">Comprar</button>
+        <button class="b sm" data-a="undo">Desfazer</button>
+        <button class="b sm pri" data-a="syn">Synchro</button>
+        <button class="b sm" data-a="tok">Token</button>
+        <button class="b sm" data-a="turn">Novo turno</button>
+        <button class="b sm" data-a="opp">+ Monstro do oponente</button>
+      </div>
+      <div class="bw" id="sbw" style="margin-top:10px"></div>
+    </div>
+    <aside class="pn">
+      <h2>Campo livre</h2>
+      <p class="goal">Toque numa carta para invocar, ativar, mandar ao GY ou banir. Toque no Deck, no GY, no Extra ou nas Banidas para ver as cartas. O botão vermelho é a skill.</p>
+      <div id="sbbar"></div>
+      <p class="stat" id="sbstat"></p>
+      <div class="tip">Para treinar um combo, abra-o e use "Treinar esta mão no campo livre": a mão e o campo daquele começo aparecem aqui.</div>
+      <details class="more"><summary>Regras que o campo livre confere</summary>
+        <p class="stat">O botão Synchro só oferece monstros cujo nível bate com a soma dos materiais e cujos requisitos de material são cumpridos (1 Tuner, Tuner Synchro, não-Tuners Synchro, Majestic Dragon). O Converging Wills só serve para Majestic. Monstros do Main Deck não entram na zona extra. Cada efeito da skill funciona 1 vez por duelo. O resto (1x por turno, travas, momento de efeitos) fica com você.</p>
+      </details>
+    </aside>
+  </div>
+</section>
+
+<style>
+.ex{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:900px){.ex{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.box{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:16px}
+.box h2{font-size:24px;margin-bottom:8px}.box h3{font-size:19px;margin:14px 0 6px}
+.box p{margin:0 0 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--ln);padding:8px 6px;text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:700}
+td.n{white-space:nowrap;font-weight:700;color:var(--st)}
+.pair{display:flex;gap:10px;align-items:center;margin:8px 0 12px}.pair .tile{width:70px}
+.pair p{margin:0;font-size:14px;color:var(--mu)}
+</style>
+<section id="v-porque" class="wrap" hidden>
+  <h1 style="font-size:clamp(30px,5vw,44px)">Por que Shamisen e Phonon na lista?</h1>
+  <p class="lead">Os dois são Tuner Synchros de nível baixo. Eles juntam as sobras do combo (Formula Synchron, Stardust Token, Stardust Wurm) num Tuner que fecha nível 8, 10 ou 12 com os Synchros que o deck já tem.</p>
+  <div class="ex" style="margin-top:18px">
+    <div class="box">
+      <h2>O que cada um faz</h2>
+      <div class="pair" id="pairSham"></div>
+      <p><b>Shamisen Samsara Sorrowcat</b> (Tuner Synchro nível 3) tem dois efeitos, cada um 1 vez por turno. Na Main Phase do oponente, ele faz um Synchro na hora usando ele mesmo. Do GY, ele devolve outro Synchro do GY ao Extra Deck e volta ao campo (banido ao sair).</p>
+      <p>O segundo efeito importa porque a lista tem só 1 Stardust Dragon e 1 Crimson Dragon (Limited 1). Devolver um deles ao Extra deixa você usar de novo o ASSD (que invoca Stardust Dragon do Extra) ou o Crimson.</p>
+      <div class="pair" id="pairPho"></div>
+      <p><b>Phonon Pulse Dragon</b> (Tuner Synchro Dragão nível 4) pode virar nível 1, 2 ou 3 ao entrar por Synchro. Se você declarar o nível, no resto do turno só invoca fazendo Synchro com ele. Só sai 1 Phonon por turno.</p>
+      <h3>O que o N7aster disse</h3>
+      <p>Na lista de julho de 2026 (antes do nerf da skill), ele descreveu o Sorrowcat como a peça que fica em campo para, no turno do oponente, virar Satellite Warrior depois de gastar a negação de outro monstro. As notas de dezembro não detalham a linha dos dois; os combos desta página são situações montadas a partir do texto das cartas.</p>
+      <div class="ctl" style="position:static"><a class="b pri" style="display:inline-flex;align-items:center;text-decoration:none" href="#combo-H">Ver situação do Shamisen</a><a class="b" style="display:inline-flex;align-items:center;text-decoration:none" href="#combo-I">Ver situação do Phonon</a></div>
+    </div>
+    <div class="box">
+      <h2>A conta dos níveis</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Materiais</th><th>Total</th><th>Vira</th></tr></thead>
+        <tbody>
+          <tr><td>Formula (2) + Token ou Wurm (1)</td><td class="n">3</td><td>Shamisen</td></tr>
+          <tr><td>Formula (2) + Token (1) + Wurm (1)</td><td class="n">4</td><td>Phonon</td></tr>
+          <tr><td>Shamisen (3) + Token ou Wurm (1)</td><td class="n">4</td><td>Phonon</td></tr>
+          <tr><td>Formula (2) + Signer da skill (2)</td><td class="n">4</td><td>Phonon</td></tr>
+          <tr><td>Shamisen (3) + Stardust Trail (4) + Token (1)</td><td class="n">8</td><td>ASSD ou Stardust Dragon, até no turno do oponente</td></tr>
+          <tr><td>Shamisen (3) + Synchro nível 7</td><td class="n">10</td><td>Satellite Warrior, Stardust Warrior</td></tr>
+          <tr><td>Shamisen (3) + Synchro nível 8 + nível 1</td><td class="n">12</td><td>Crimson Dragon</td></tr>
+          <tr><td>Phonon (4) + Synchro nível 8</td><td class="n">12</td><td>Crimson Dragon</td></tr>
+          <tr><td>Phonon declarado 2 + Synchro nível 8</td><td class="n">10</td><td>Satellite Warrior, Stardust Warrior, Shooting Star Dragon (com Stardust)</td></tr>
+          <tr><td>Phonon declarado 3 + Synchro nível 7</td><td class="n">10</td><td>Satellite Warrior, Stardust Warrior</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Por que nível 3 e nível 4</h3>
+      <p>Os Synchros grandes da lista são nível 8 (Stardust Dragon, ASSD, Life Stream, Red Dragon Archfiend, Black-Winged), nível 10 e nível 12. O Formula sozinho (2) já faz 10 com um nível 8. Shamisen e Phonon dão outros pontos de encaixe: 3 + 7, 4 + 8 e o Phonon ajustável, além de transformar Token e Wurm, que só serviriam para o Majestic, em material útil.</p>
+      <p>Stardust Warrior e Shooting Star Dragon pedem um Tuner <b>Synchro</b>, e o Quasar também. Por isso um Tuner comum como o Shining não substitui os dois nessas contas.</p>
+    </div>
+  </div>
+</section>
+
+<section id="v-variantes" class="wrap" hidden>
+  <h1 style="font-size:clamp(30px,5vw,44px)">Deck do N7aster e variantes</h1>
+  <p class="lead">20 cartas no Main Deck, 9 no Extra e 5 Synchros extras que a skill adiciona no começo do duelo.</p>
+  <div class="ex" style="margin-top:18px">
+    <div class="box">
+      <h2>Main Deck (20)</h2><div class="tgrid" id="dlMain"></div>
+      <h3>Extra Deck (9)</h3><div class="tgrid" id="dlExtra"></div>
+      <h3>Adicionados pela skill (5)</h3><div class="tgrid" id="dlSkill"></div>
+    </div>
+    <div class="box">
+      <h2>As três versões do deck</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Versão</th><th>O que muda</th><th>Forte em</th><th>Fraca em</th></tr></thead>
+        <tbody>
+          <tr><td>N7aster (Arrive in Light)</td><td>Arrive in Light, Converging Wills, Stardust Wurm, Statue; Extra com Satellite, Phonon, Shamisen e Crystal Clear Wing</td><td>Recursão a cada turno; jogo indo em segundo</td><td>Linhas longas e apertadas de zona</td></tr>
+          <tr><td>Centur-Ion (a mais comum)</td><td>Centur-Ion Atrii, Stand Up Centur-Ion!, Emblema Oath; Extra com Primera Primus, Auxila, Red Supernova, Trishula Zero</td><td>Mais interrupções indo primeiro</td><td>Perde o Satellite e piora indo em segundo</td></tr>
+          <tr><td>Backrow / Red Reign</td><td>Red Reign, Lightning Storm, Synchro Overtop, Converging Wishes; Stardust Dragon extra no Extra</td><td>Converging Wishes como finalizador</td><td>Cartas que ficam paradas em muitos duelos</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Variante com Red Supernova</h3>
+      <p>Quem tem Red Supernova Dragon troca o último passo da linha principal: o Crimson mira o Quasar (nível 12) e traz a Red Supernova no lugar do ASSD.</p>
+      <a class="b" style="display:inline-flex;align-items:center;text-decoration:none" href="#combo-D">Ver a variante Red Supernova</a>
+      <h3>Centur-Ion</h3>
+      <p>O pacote Centur-Ion muda o motor de interrupções e não está na lista do N7aster, então este treino não traz linha dele.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+/* ---------- cartas ---------- */
+const C={
+ssd:{n:'Shining Star Dragon',s:'SHINING',t:'m',f:'eff',lv:4,a:0,d:0,at:'LUZ',r:'Dragão',tu:1,x:'Tuner nível 4. Na Main Phase do oponente, da mão: alvo em 1 Dragon Synchro do seu GY; invoca esta carta e o alvo (com efeitos negados) e já pode fazer um Synchro de Dragão usando ela. O dragão feito com ela não é destruído em batalha. 1x por turno.'},
+syn:{n:'Stardust Synchron',s:'SYNCHRON',t:'m',f:'eff',lv:4,a:1500,d:1000,at:'LUZ',r:'Máquina',tu:1,lim:'Limited 3',x:'Tuner nível 4. Da mão ou do GY: tribute 1 monstro e se invoca (banido ao sair); no resto do turno, só Synchro do Extra Deck. Ao ser invocado: busca 1 magia/armadilha que cita Stardust Dragon (Majestic Mirage ou Arrive in Light). Cada efeito 1x por turno.'},
+trail:{n:'Stardust Trail',s:'TRAIL',t:'m',f:'eff',lv:4,a:500,d:2000,at:'LUZ',r:'Dragão',x:'Nível 4. Quando um monstro seu é tributado: invoca-se da mão ou do GY (banido ao sair). Usado como material de Synchro Warrior, Synchron ou Stardust: gera 1 Stardust Token (nível 1). Cada efeito 1x por turno.'},
+wurm:{n:'Stardust Wurm',s:'WURM',t:'m',f:'eff',lv:1,a:0,d:0,at:'LUZ',r:'Dragão',x:'Nível 1. Com Dragon Synchro nível 8+ em campo, invoca-se da mão ou do GY (banido ao sair). Tributando-se: invoca até 2 dragões LUZ nível 1 da mão ou do GY (menos Wurm), sem poder ativar os efeitos deles.'},
+cwd:{n:'Converging Wills Dragon',s:'CONV. WILLS',t:'m',f:'eff',lv:1,a:0,d:0,at:'LUZ',r:'Dragão',tu:1,x:'Tuner nível 1. No campo e no GY se chama "Majestic Dragon" e só serve de material para Majestic. Quando você a compra: invoca-se e, com Dragon Synchro nível 8+ em campo, invoca 1 dragão nível 1 do Deck. Na mão inicial não se invoca.'},
+droll:{n:'Droll & Lock Bird',s:'DROLL',t:'m',f:'eff',lv:1,a:0,d:0,at:'VENTO',r:'Mago',x:'Hand trap. Depois que o oponente adiciona carta do Deck à mão fora da Draw Phase, ninguém adiciona mais nada do Deck neste turno.'},
+drop:{n:'Forbidden Droplet',s:'DROPLET',t:'s',f:'sp',x:'Magia Rápida. Mande cartas suas da mão ou do campo ao GY e negue os efeitos de igual número de monstros de efeito do oponente, cortando o ATK pela metade. Ele não pode responder com cartas do mesmo tipo das que você mandou.'},
+rumble:{n:'Synchro Rumble',s:'RUMBLE',t:'s',f:'sp',x:'Revive 1 Tuner ou 1 Dragon Synchro nível 7 ou 8 do seu GY em defesa; no resto do turno, só Synchro do Extra. No GY: bana esta carta para salvar um Dragon Synchro 7/8 ou o Crimson de destruição.'},
+spirit:{n:'Spiritualism',s:'SPIRITUAL.',t:'s',f:'sp',x:'Devolve 1 magia/armadilha do oponente à mão. A ativação e o efeito não podem ser negados.'},
+ail:{n:'Arrive in Light',s:'ARRIVE IN LIGHT',t:'s',f:'sp',x:'Magia Contínua. Ao ativar: coloca 1 dragão nível 1 da mão ou do Deck no topo do Deck. Ninguém pode devolver Stardust Dragon (ou Synchro que o cite) do campo ao Extra. Quando um Synchro é Special Summoned: compre 1 ou invoque 1 Tuner da mão (cada opção 1x por turno).'},
+mirage:{n:'Majestic Mirage',s:'MIRAGE',t:'tr',f:'tr',x:'Armadilha Contínua. Quando Stardust Dragon (ou Synchro que o cite) sai do campo por efeito ou custo seu: traga-o de volta, ou bana 1 monstro do campo ou GY do oponente, ou corte seu dano pela metade (cada opção 1x por turno). Precisa estar virada antes.'},
+statue:{n:'Scrap-Iron Sacred Statue',s:'STATUE',t:'tr',f:'tr',x:'Revive 1 Dragon Synchro nível 7 ou 8 seu do GY ou banido; no End Phase ele voltaria ao Extra e a Statue se seta de novo. Com Arrive in Light, quem cita Stardust Dragon fica em campo. Se destruída setada pelo oponente: invoca Crimson Dragon.'},
+crimson:{n:'Crimson Dragon',s:'CRIMSON',t:'m',f:'syn',lv:12,a:0,d:0,at:'LUZ',r:'Dragão',ex:1,lim:'Limited 1',sy:{tu:'t'},x:'Nível 12. Ao ser invocado: busca 1 magia/armadilha que cita Crimson Dragon (Synchro Rumble ou Statue). Efeito rápido: alvo num Synchro nível 7+ em campo; volta ao Extra e invoca um Dragon Synchro do mesmo nível (conta como Synchro Summon). Liga a skill 3.'},
+quasar:{n:'Shooting Quasar Dragon',s:'QUASAR',t:'m',f:'syn',lv:12,a:4000,d:4000,at:'LUZ',r:'Dragão',ex:1,lim:'Limited 3',sy:{tu:'ts',nt:'s',min:2},x:'Nível 12. Tuner Synchro + 2 ou mais não-Tuners Synchro. 1 negação por turno, em qualquer turno (nega e destrói). Ataca uma vez por não-Tuner usado. Ao sair do campo: invoca Shooting Star Dragon do Extra.'},
+majestic:{n:'Majestic Star Dragon',s:'MAJESTIC',t:'m',f:'syn',lv:10,a:3800,d:3000,at:'VENTO',r:'Dragão',ex:1,sy:{tu:'mj'},x:'Nível 10. Majestic Dragon + Stardust Dragon + 1 não-Tuner. Quando o oponente ativa algo: tribute-o para negar e destruir todas as cartas dele. 1x por turno, nega um monstro dele e usa um efeito desse monstro.'},
+satellite:{n:'Satellite Warrior',s:'SATELLITE',t:'m',f:'syn',lv:10,a:2500,d:2000,at:'TREVAS',r:'Guerreiro',ex:1,lim:'Limited 3',sy:{tu:'t',nt:'s'},x:'Nível 10. Tuner + não-Tuners Synchro. Ao entrar por Synchro: destrói até X cartas do oponente (X = Synchros no seu GY) e ganha 1000 de ATK por carta. Se for destruído: revive até 3 Synchros nível 8 ou menor.'},
+sw:{n:'Stardust Warrior',s:'ST. WARRIOR',t:'m',f:'syn',lv:10,a:3000,d:2500,at:'VENTO',r:'Guerreiro',ex:1,sy:{tu:'ts',nt:'s'},x:'Nível 10. Tuner Synchro + não-Tuners Synchro. Tribute-o para negar uma Special Summon do oponente e destruir o monstro. Volta do GY no End Phase.'},
+ruddy:{n:'Ruddy Rose Dragon',s:'RUDDY ROSE',t:'m',f:'syn',lv:10,a:3200,d:2400,at:'FOGO',r:'Dragão',ex:1,sy:{tu:'t'},x:'Nível 10. Ao entrar por Synchro: bane todas as cartas dos GYs. Tribute-o para negar um efeito do oponente que destruiria cartas.'},
+ccwsd:{n:'Crystal Clear Wing Synchro Dragon',s:'CRYSTAL CLEAR',t:'m',f:'syn',lv:10,a:3000,d:2500,at:'VENTO',r:'Dragão',ex:1,sy:{tu:'no'},x:'Nível 10. Os materiais dele não existem neste deck: entra pelo efeito do Crimson. Nega 1 magia/armadilha por turno e fica imune a efeitos de monstro ativados do oponente, ganhando ATK.'},
+phonon:{n:'Phonon Pulse Dragon',s:'PHONON',t:'m',f:'syn',lv:4,a:1900,d:800,at:'TREVAS',r:'Dragão',tu:1,ex:1,sy:{tu:'t'},x:'Tuner Synchro Dragão nível 4. Ao entrar por Synchro: pode virar nível 1, 2 ou 3; se virar, no resto do turno você só invoca fazendo Synchro com ele. Só 1 Phonon por turno.'},
+shamisen:{n:'Shamisen Samsara Sorrowcat',s:'SHAMISEN',t:'m',f:'syn',lv:3,a:1600,d:1200,at:'TREVAS',r:'Zumbi',tu:1,ex:1,sy:{tu:'t'},x:'Tuner Synchro nível 3. Na Main Phase do oponente: faz Synchro na hora usando ele. No GY: alvo em outro Synchro do GY; devolve-o ao Extra e se invoca (banido ao sair). Cada efeito 1x por turno.'},
+sd:{n:'Stardust Dragon',s:'STARDUST',t:'m',f:'syn',lv:8,a:2500,d:2000,at:'VENTO',r:'Dragão',ex:1,sk:1,sy:{tu:'t'},x:'Nível 8, vem da skill. Tribute-o para negar um efeito que destruiria cartas; ele volta do GY no End Phase.'},
+assd:{n:'Accel Synchro Stardust Dragon',s:'ASSD',t:'m',f:'syn',lv:8,a:2500,d:2000,at:'VENTO',r:'Dragão',ex:1,sk:1,sy:{tu:'t'},x:'Nível 8, vem da skill. Ao entrar por Synchro: revive 1 Tuner nível 2 ou menor do GY. Efeito rápido na Main Phase: tribute-o, invoque Stardust Dragon do Extra (conta como Synchro) e faça outro Synchro na hora.'},
+formula:{n:'Formula Synchron',s:'FORMULA',t:'m',f:'syn',lv:2,a:200,d:1500,at:'LUZ',r:'Máquina',tu:1,ex:1,sk:1,sy:{tu:'t',max:1},x:'Tuner Synchro nível 2, vem da skill. Ao entrar por Synchro: compre 1. Na Main Phase do oponente: faz um Synchro na hora usando ele.'},
+ssdragon:{n:'Shooting Star Dragon',s:'SHOOTING STAR',t:'m',f:'syn',lv:10,a:3300,d:2500,at:'VENTO',r:'Dragão',ex:1,sk:1,sy:{tu:'ts',nt:'sdn'},x:'Nível 10, vem da skill. Tuner Synchro + Stardust Dragon. Nega efeitos de destruição e se bane para negar um ataque.'},
+junkw:{n:'Junk Warrior',s:'JUNK WARRIOR',t:'m',f:'syn',lv:5,a:2300,d:1300,at:'TREVAS',r:'Guerreiro',ex:1,sk:1,sy:{tu:'no'},x:'Nível 5, vem da skill. Exige Junk Synchron como Tuner, então não sai nesta lista.'},
+rsd:{n:'Red Supernova Dragon',s:'RED SUPERNOVA',t:'m',f:'syn',lv:12,a:4000,d:3000,at:'TREVAS',r:'Dragão',ex:1,sy:{tu:'no'},x:'Nível 12, variante (não está na lista do N7aster). Entra pelo Crimson com alvo no Quasar. Não é destruída por efeitos do oponente; quando ele ativa efeito de monstro ou ataca, ela se bane e bane todas as cartas dele.'},
+lsd:{n:'Life Stream Dragon',s:'LIFE STREAM',t:'m',f:'syn',lv:8,a:2900,d:2400,at:'TERRA',r:'Dragão',tu:1,ex:1,sy:{tu:'no'},x:'Tuner Synchro nível 8 jogado pela skill 3. É o Tuner do Quasar.'},
+rda:{n:'Red Dragon Archfiend',s:'RED DRAGON',t:'m',f:'syn',lv:8,a:3000,d:2000,at:'TREVAS',r:'Dragão',ex:1,sy:{tu:'no'},x:'Signer jogado pela skill 3, sorteado; fica nível 2 enquanto está em campo. Serve de não-Tuner Synchro.'},
+brd:{n:'Black Rose Dragon',s:'BLACK ROSE',t:'m',f:'syn',lv:7,a:2400,d:1800,at:'FOGO',r:'Dragão',ex:1,sy:{tu:'no'},x:'Signer jogado pela skill 3, sorteado; fica nível 2 enquanto está em campo. Serve de não-Tuner Synchro.'},
+bwd:{n:'Black-Winged Dragon',s:'BLACK-WINGED',t:'m',f:'syn',lv:8,a:2800,d:1600,at:'TREVAS',r:'Dragão',ex:1,sy:{tu:'no'},x:'Signer jogado pela skill 3, sorteado; fica nível 2 enquanto está em campo. Serve de não-Tuner Synchro.'},
+afd:{n:'Ancient Fairy Dragon',s:'ANCIENT FAIRY',t:'m',f:'syn',lv:7,a:2100,d:3000,at:'LUZ',r:'Dragão',ex:1,sy:{tu:'no'},x:'Signer jogado pela skill 3, sorteado; fica nível 2 enquanto está em campo. Serve de não-Tuner Synchro.'},
+jc:{n:'Junk Converter',s:'JUNK CONV.',t:'m',f:'eff',lv:2,a:400,d:200,at:'TERRA',r:'Guerreiro',x:'Mandado ao GY pela skill 2 junto com o Formula. O 2º monstro foi deduzido da lista de cartas da skill; confira na animação do jogo.'},
+token:{n:'Stardust Token',s:'TOKEN',t:'m',f:'tok',lv:1,a:0,d:0,at:'LUZ',r:'Dragão',x:'Dragão LUZ nível 1 com 0 de ATK. Some ao sair do campo.'},
+gb:{n:'Ghost Belle & Haunted Mansion',s:'GHOST BELLE',t:'m',f:'op',lv:3,a:0,d:1800,x:'Hand trap do oponente: nega a ativação de efeitos que invocam do GY, adicionam do GY ou banem do GY.'},
+oppA:{n:'Monstro A do oponente',s:'MONSTRO A',t:'m',f:'op',lv:4,a:2500,d:1000,x:'Monstro genérico do oponente, só para a simulação.'},
+oppB:{n:'Monstro B do oponente',s:'MONSTRO B',t:'m',f:'op',lv:4,a:2000,d:1200,x:'Monstro genérico do oponente, só para a simulação.'},
+oppC:{n:'Monstro C do oponente',s:'MONSTRO C',t:'m',f:'op',lv:4,a:1800,d:1000,x:'Monstro genérico do oponente, só para a simulação.'},
+oppSet:{n:'Carta setada do oponente',s:'CARTA OP.',t:'s',f:'op',x:'Magia ou armadilha setada do oponente.'},
+oppSp:{n:'Magia de destruição do oponente',s:'DESTRUIÇÃO',t:'s',f:'op',x:'Uma magia que destruiria suas cartas, só para a simulação.'}
+};
+const IMG={"ssd":75874514,"syn":37799519,"trail":63184227,"wurm":91262474,"cwd":291414,"droll":94145021,"drop":24299458,"rumble":88901994,"spirit":15866454,"ail":365213,"mirage":98020526,"statue":85520170,"crimson":63436931,"quasar":35952884,"majestic":7841112,"satellite":84664085,"sw":74892653,"ruddy":40139997,"ccwsd":59765225,"phonon":67556500,"shamisen":46057733,"sd":44508094,"assd":30983281,"formula":50091196,"ssdragon":24696097,"junkw":60800381,"rsd":99585850,"lsd":25165047,"rda":70902743,"brd":73580471,"bwd":9012916,"afd":25862681,"jc":11069680,"gb":73642296};
+const PT={"syn": "Sincron da Poeira Estelar", "trail": "Rastro da Poeira Estelar", "cwd": "Dragão das Vontades Convergentes", "droll": "Droll & Pássaro Fechadura", "drop": "Gota Proibida", "spirit": "Espiritualismo", "ail": "Chegar em Luz", "mirage": "Miragem Majestosa", "quasar": "Dragão da Explosão Quasar", "majestic": "Dragão Majestoso Estelar", "satellite": "Guerreiro Satélite", "sw": "Guerreiro da Poeira Estelar", "ruddy": "Dragão da Rosa Escarlate", "ccwsd": "Dragão Sincro de Asas Transparentes Cristalinas", "phonon": "Dragão de Pulso Fônon", "sd": "Dragão da Poeira Estelar", "formula": "Fórmula Sincron", "ssdragon": "Dragão da Explosão Estelar", "junkw": "Guerreiro Sucata", "rsd": "Dragão Vermelho Super Nova", "lsd": "Dragão do Fluxo de Vida", "rda": "Dragão Vermelho Arquidemônio", "brd": "Dragão da Rosa Negra", "bwd": "Dragão de Asas Negras", "afd": "Dragão Fada Antigo", "jc": "Conversor Sucata", "gb": "Fantasma Belle & Mansão Assombrada"};
+const MAIN=['ssd','ssd','ssd','syn','trail','trail','trail','wurm','cwd','droll','droll','drop','drop','drop','rumble','spirit','spirit','ail','mirage','statue'];
+const EXTRA=['crimson','quasar','ccwsd','sw','ruddy','majestic','satellite','phonon','shamisen'];
+const SKX=['ssdragon','sd','assd','junkw','formula'];
+const ZM=['m1','m2','m3'],ZS=['s1','s2','s3'],ZO=['om1','om2','om3'],ZOS=['os1','os2','os3'];
+const ZONES=[...ZM,...ZS,'eL','eR','fz',...ZO,...ZOS];
+const PILES=['hand','deck','extra','gy','ban','ogy','ohand','top'];
+const SK={2:{h:'Efeito 2',x:'Embaralhe 2 cartas da mão no Deck, incluindo um monstro "Stardust" nível 4 ou Shining Star Dragon. Jogue 2 monstros "Stardust" nível 4 do Deck, adicione 1 Shining Star Dragon do Deck à mão e mande 2 monstros de fora do Deck ao GY.'},3:{h:'Efeito 3',x:'Se você controla Crimson Dragon, ou se o oponente controla um monstro: entre os 5 Signer Dragons de fora do Deck, jogue 2 não-Tuners sorteados (com nível tratado como 2) e 1 Tuner.'}};
+const $=(s,r=document)=>r.querySelector(s);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- estado ---------- */
+function blank(){const z={};ZONES.forEach(k=>z[k]=null);const p={};PILES.forEach(k=>p[k]=[]);return{z,p,c:{},lp:4000,olp:4000,used:{2:0,3:0},ns:0,cnt:0,seq:0}}
+function addI(st,id,k,pile){st.c[id]={k,face:'up',pos:'atk'};if(pile)st.p[pile].push(id);return id}
+function newDuel(more){const st=blank(),n={};MAIN.forEach(k=>{n[k]=(n[k]||0)+1;addI(st,k+n[k],k,'deck')});[...SKX,...EXTRA,...(more||[])].forEach(k=>addI(st,k+'1',k,'extra'));return st}
+function where(st,id){for(const k of ZONES)if(st.z[k]===id)return k;for(const k of PILES)if(st.p[k].includes(id))return k;return null}
+const onF=z=>ZONES.includes(z);
+function detach(st,id){const w=where(st,id);if(!w)return null;if(onF(w))st.z[w]=null;else st.p[w]=st.p[w].filter(x=>x!==id);return w}
+function place(st,id,to){if(onF(to))st.z[to]=id;else if(to==='top'){if(st.p.top.length)st.p.deck.push(st.p.top[0]);st.p.top=[id]}else st.p[to].push(id)}
+function move(st,id,to,o={}){const c=st.c[id];if(!c)return{from:null,to};const d=C[c.k];const from=detach(st,id);
+  if(from&&onF(from)&&!onF(to)){if(d.f==='tok'){delete st.c[id];return{from,to:'gone'}}if(c.ban&&to==='gy')to='ban';c.ban=0;c.lv=null;c.atk=null;c.neg=0;c.tg=0}
+  if(d.ex&&(to==='hand'||to==='deck'||to==='top'))to='extra';
+  if(d.f==='op'&&!onF(to)&&to!=='ohand')to='ogy';
+  if(onF(to)){c.face=o.face||'up';c.pos=o.pos||'atk';if(o.ban)c.ban=1;if(o.lv)c.lv=o.lv}else{c.face='up';c.pos='atk'}
+  place(st,id,to);return{from,to}}
+function mk(st,k,id,to,o={}){st.c[id]={k,face:o.face||'up',pos:o.pos||'atk',lv:o.lv||null,ban:o.ban||0};place(st,id,to)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- operações dos combos ---------- */
+function applyOp(st,op){
+  if(op.m){const r=move(st,op.m,op.to,op.o||{});return{id:op.m,from:r.from,to:r.to,n:op.n}}
+  if(op.k){mk(st,op.k,op.id,op.to,op.o||{});return{id:op.id,from:op.from||null,to:op.to,n:op.n}}
+  if(op.x){const w=where(st,op.x);move(st,op.x,'gy');return{id:op.x,from:w,to:'gy',n:op.n,del:1}}
+  if(op.lv){st.c[op.lv[0]].lv=op.lv[1];return{id:op.lv[0],n:op.n}}
+  if(op.atk){st.c[op.atk[0]].atk=op.atk[1];return null}
+  if(op.neg){st.c[op.neg].neg=1;return{id:op.neg,n:op.n}}
+  if(op.tg){st.c[op.tg].tg=1;return null}
+  if(op.act){return{id:op.act,n:op.n}}
+  if(op.up){st.c[op.up].face='up';return{id:op.up,n:op.n}}
+  if(op.lp){st.olp=Math.max(0,st.olp+op.lp);return{from:op.from,to:'olp',n:op.n}}
+  return null}
+
+/* ---------- combos ---------- */
+const H=(t,d,ops,x={})=>Object.assign({t,d,ops},x);
+const hand=(ids,more,fn)=>()=>{const st=newDuel(more);ids.forEach(i=>move(st,i,'hand'));if(fn)fn(st);return st};
+const sk2=(a,b,na,nb)=>H('Skill, efeito 2',`① Embaralhe <b>${na}</b> + <b>${nb}</b> no Deck (custo). ② Jogue <b>Stardust Synchron</b> e <b>Stardust Trail</b> do Deck. ③ <b>Shining Star Dragon</b> vai para a mão. ④ <b>Formula Synchron</b> e um 2º monstro vão ao GY.`,[{m:a,to:'deck',n:1},{m:b,to:'deck',n:1},{m:'syn1',to:'m1',n:2},{m:'trail2',to:'m2',n:2},{m:'ssd1',to:'hand',n:3},{k:'formula',id:'fG',to:'gy',from:'skill',n:4},{k:'jc',id:'jG',to:'gy',from:'skill',n:4}],{skill:2,tip:'Os monstros jogados pela skill não contam como invocados: o Synchron ainda não busca nada aqui.'});
+const sSD=H('Synchro: Stardust Dragon','① Synchron (4) + Trail (4) vão ao GY como material. ② Synchro Summon de <b>Stardust Dragon</b> (8) na zona extra.',[{m:'syn1',to:'gy',n:1},{m:'trail2',to:'gy',n:1},{m:'sd1',to:'eL',n:2}]);
+const sTok=H('O Trail gera o Token','① O Trail foi material de um Synchro "Stardust": do GY, ele invoca um <b>Stardust Token</b> (nível 1).',[{k:'token',id:'tok1',to:'m1',from:'gy',n:1}]);
+const sSyn=H('Synchron volta e busca','① Tribute o Token (custo). ② O Synchron volta do GY (será banido quando sair). ③ Ele busca <b>Majestic Mirage</b>.',[{x:'tok1',n:1},{m:'syn1',to:'m1',n:2,o:{ban:1}},{m:'mirage1',to:'hand',n:3}],{tip:'O Trail pergunta se quer voltar do GY: responda NÃO. A skill 3 precisa de 3 zonas livres.'});
+const sCri=(t,s,ts,ss)=>H('Synchro: Crimson Dragon',`① ${ts} e Stardust Dragon (8) saem como material. ② Synchro Summon de <b>Crimson Dragon</b> (12). ③ O Crimson busca <b>${ss}</b>.`,[{m:t,to:t==='syn1'?'ban':'gy',n:1},{m:'sd1',to:'gy',n:1},{m:'crimson1',to:'eL',n:2},{m:s,to:'hand',n:3}]);
+const sSk3=H('Skill, efeito 3','Você controla o Crimson (ou o oponente controla um monstro). ① Entram <b>Life Stream Dragon</b> (Tuner Synchro 8) e 2 Signers sorteados com nível 2 (aqui, Red Dragon Archfiend e Black Rose Dragon).',[{k:'lsd',id:'lsdF',to:'m1',from:'skill',n:1},{k:'rda',id:'sg1',to:'m2',from:'skill',n:1,o:{lv:2}},{k:'brd',id:'sg2',to:'m3',from:'skill',n:1,o:{lv:2}}],{skill:3,tip:'A skill 3 coloca 3 monstros: você precisa ter no máximo 1 monstro em campo, na zona extra.'});
+const sQ=z=>H('Synchro: Shooting Quasar Dragon','① Life Stream (8) + Signer (2) + Signer (2) vão ao GY. ② Synchro Summon de <b>Shooting Quasar Dragon</b> (12), com 2 ataques.',[{m:'lsdF',to:'gy',n:1},{m:'sg1',to:'gy',n:1},{m:'sg2',to:'gy',n:1},{m:'quasar1',to:z,n:2}]);
+const sRum=H('Synchro Rumble','① Ative o Rumble. ② O Stardust Dragon volta do GY em defesa.',[{m:'rumble1',to:'gy',n:1},{m:'sd1',to:'m2',n:2,o:{pos:'def'}}]);
+const sASSD=H('Crimson troca por ASSD','Efeito rápido do Crimson com alvo no Stardust Dragon (nível 8). ① O Crimson volta ao Extra. ② Entra o <b>Accel Synchro Stardust Dragon</b> (conta como Synchro Summon). ③ O ASSD revive o <b>Formula Synchron</b> do GY.',[{tg:'sd1'},{m:'crimson1',to:'extra',n:1},{m:'assd1',to:'eL',n:2},{m:'fG',to:'m3',n:3}]);
+const sSet=(ids,d,end)=>H('Sete e passe',d,ids.map(([id,z])=>({m:id,to:z,n:1,o:{face:'down'}})),{end});
+const HAND1=['trail1','spirit1','drop1','droll1'];
+const OPP=st=>{mk(st,'oppA','oA','om1');mk(st,'oppB','oB','om2');mk(st,'oppSet','oT','os1',{face:'down'})};
+
+const COMBOS=[
+{id:'A',cat:'Indo primeiro',n7:1,rec:1,title:'Linha principal',goal:'Quasar + Stardust Dragon + ASSD + Formula, com Mirage setada e Shining na mão.',intro:'Mão inicial: Stardust Trail, Spiritualism, Forbidden Droplet e Droll & Lock Bird. Você vai primeiro e não compra.',init:hand(HAND1),
+steps:[sk2('trail1','spirit1','Stardust Trail','Spiritualism'),sSD,sTok,sSyn,sCri('syn1','rumble1','Synchron (4, banido)','Synchro Rumble'),sSk3,sQ('m1'),sRum,sASSD,
+ sSet([['mirage1','s1'],['drop1','s2']],'① Sete Majestic Mirage e Forbidden Droplet. Na mão ficam Shining e Droll.','No turno do oponente: o Quasar nega 1 carta. O Formula faz Synchro rápido: Formula + ASSD = Satellite Warrior (destrói até 5 cartas) ou Formula + Stardust = Stardust Warrior (nega uma Special Summon). O Stardust nega destruição e a Mirage traz ele de volta. O Shining revive um dragão do GY e faz Crimson.')]},
+{id:'B',cat:'Indo primeiro',n7:1,title:'Linha 10: Majestic + Stardust Warrior',goal:'Majestic Star Dragon + Stardust Warrior + Stardust Dragon, usando o Crimson para pular os materiais do Majestic.',intro:'Mesma mão da linha principal. Os 5 primeiros passos são iguais; a diferença começa no efeito 3 da skill.',init:hand(HAND1),
+steps:[sk2('trail1','spirit1','Stardust Trail','Spiritualism'),sSD,sTok,sSyn,sCri('syn1','rumble1','Synchron (4, banido)','Synchro Rumble'),sSk3,
+ H('Synchro: Stardust Warrior','① Life Stream (Tuner Synchro 8) + 1 Signer (2) vão ao GY. ② Synchro Summon de <b>Stardust Warrior</b> (10). O outro Signer fica em campo com nível 2.',[{m:'lsdF',to:'gy',n:1},{m:'sg1',to:'gy',n:1},{m:'sw1',to:'m1',n:2}]),
+ sRum,
+ H('Crimson invoca Majestic','Efeito rápido do Crimson com alvo no Stardust Warrior (nível 10). ① O Crimson volta ao Extra. ② Entra <b>Majestic Star Dragon</b> (nível 10) direto do Extra, sem materiais, contando como Synchro Summon.',[{tg:'sw1'},{m:'crimson1',to:'extra',n:1},{m:'majestic1',to:'eL',n:2}]),
+ sSet([['mirage1','s1'],['drop1','s2']],'① Sete Majestic Mirage e Forbidden Droplet.','O Majestic tributa-se para negar e destruir todas as cartas do oponente. O Stardust Warrior nega uma Special Summon. O Stardust nega destruição. Sem Quasar, cuidado com Nibiru a partir da 5ª invocação.')]},
+{id:'C',cat:'Indo primeiro',n7:1,title:'Rota Arrive in Light',goal:'Majestic Star Dragon + Crimson Dragon, com Arrive in Light ativo e Statue setada. A skill 3 fica para o turno 3.',intro:'Mesma mão. Esta é a rota com as cartas exclusivas da lista do N7aster: Arrive in Light, Converging Wills e Stardust Wurm.',init:hand(HAND1),
+steps:[sk2('trail1','spirit1','Stardust Trail','Spiritualism'),sSD,sTok,
+ H('Synchron volta e busca AIL','① Tribute o Token. ② O Synchron volta do GY. ③ Ele busca <b>Arrive in Light</b>. ④ Desta vez diga SIM ao Trail: ele volta do GY (banido ao sair).',[{x:'tok1',n:1},{m:'syn1',to:'m1',n:2,o:{ban:1}},{m:'ail1',to:'hand',n:3},{m:'trail2',to:'m2',n:4,o:{ban:1}}]),
+ H('Ative o Arrive in Light','① Ative o AIL. ② O <b>Converging Wills Dragon</b> sai do Deck e fica no topo.',[{m:'ail1',to:'s1',n:1},{m:'cwd1',to:'top',n:2}]),
+ H('Synchro: ASSD + compra pelo AIL','① Synchron e Trail são banidos. ② Synchro Summon de <b>ASSD</b> (8). ③ O AIL compra 1: o Converging Wills. ④ Ele se invoca. ⑤ Como há Dragon Synchro nível 8+, ele traz <b>Stardust Wurm</b> do Deck.',[{m:'syn1',to:'ban',n:1},{m:'trail2',to:'ban',n:1},{m:'assd1',to:'m1',n:2},{m:'cwd1',to:'hand',n:3},{m:'cwd1',to:'m2',n:4},{m:'wurm1',to:'m3',n:5}],{tip:'Não ative o efeito do ASSD (Formula) aqui. O AIL precisa resolver sozinho; se outro efeito resolver depois da compra, o Converging Wills perde o momento.',chain:'Corrente: só o Arrive in Light (comprar 1).'}),
+ H('Synchro: Majestic Star Dragon','① Converging Wills (1) + Stardust Dragon (8) + Wurm (1) vão ao GY. ② Synchro Summon de <b>Majestic Star Dragon</b> (10). ③ Segunda opção do AIL: invoque o Shining da mão.',[{m:'cwd1',to:'gy',n:1},{m:'sd1',to:'gy',n:1},{m:'wurm1',to:'gy',n:1},{m:'majestic1',to:'eL',n:2},{m:'ssd1',to:'m2',n:3}]),
+ H('Synchro: Crimson Dragon','① Shining (4) + ASSD (8) vão ao GY. ② Synchro Summon de <b>Crimson Dragon</b> (12), que não é destruído em batalha por causa do Shining. ③ Busque a <b>Statue</b>.',[{m:'ssd1',to:'gy',n:1},{m:'assd1',to:'gy',n:1},{m:'crimson1',to:'m1',n:2},{m:'statue1',to:'hand',n:3}]),
+ sSet([['statue1','s2'],['drop1','s3']],'① Sete a Statue e o Forbidden Droplet. A skill 3 fica para o turno 3.','O Majestic tributa-se para negar e destruir tudo do oponente. O Crimson (rápido) mira o Majestic para trazer Crystal Clear Wing ou Ruddy Rose. A Statue revive ASSD ou Stardust Dragon, que ficam em campo por causa do Arrive in Light.')]},
+{id:'D',cat:'Indo primeiro',title:'Variante Red Supernova',goal:'Quasar + Red Supernova Dragon + Stardust Dragon. Para listas com Red Supernova, que a do N7aster não usa.',intro:'Mesma mão. Os 8 primeiros passos são os da linha principal.',init:hand(HAND1,['rsd']),
+steps:[sk2('trail1','spirit1','Stardust Trail','Spiritualism'),sSD,sTok,sSyn,sCri('syn1','rumble1','Synchron (4, banido)','Synchro Rumble'),sSk3,sQ('m1'),sRum,
+ H('Crimson troca por Red Supernova','Efeito rápido do Crimson com alvo no Quasar (nível 12). ① O Crimson volta ao Extra. ② Entra <b>Red Supernova Dragon</b> (12), contando como Synchro Summon.',[{tg:'quasar1'},{m:'crimson1',to:'extra',n:1},{m:'rsd1',to:'eL',n:2}]),
+ sSet([['mirage1','s1'],['drop1','s2']],'① Sete Majestic Mirage e Forbidden Droplet.','A Red Supernova bane todas as cartas do oponente quando ele ativa efeito de monstro ou ataca. O Quasar nega 1 carta e o Stardust nega destruição. Sem ASSD, o Formula fica no GY.')]},
+{id:'E',cat:'Indo primeiro',n7:1,title:'Contra Ghost Belle no Synchron',goal:'O mesmo campo da linha principal, mesmo com o Synchron negado no passo 4.',intro:'Mesma mão. O oponente tem Ghost Belle & Haunted Mansion.',init:hand(HAND1),
+steps:[sk2('trail1','spirit1','Stardust Trail','Spiritualism'),sSD,sTok,
+ H('Ghost Belle no Synchron','① Você tributa o Token para ativar o Synchron no GY. ② O oponente descarta <b>Ghost Belle</b> e nega. O Synchron fica no GY.',[{x:'tok1',n:1},{k:'gb',id:'gb1',to:'ogy',from:'ohand',n:2}],{tip:'O Trail pergunta se quer voltar: diga NÃO, para manter as zonas livres.'}),
+ H('Normal Summon do Shining','① Invoque o <b>Shining Star Dragon</b> (Tuner 4) da mão.',[{m:'ssd1',to:'m1',n:1}]),
+ sCri('ssd1','rumble1','Shining (4)','Synchro Rumble'),sSk3,sQ('m1'),sRum,sASSD,
+ sSet([['drop1','s1']],'① Sete o Forbidden Droplet.','Mesmo campo da linha principal, sem a Mirage e sem o Shining na mão. Se o D.D. Crow banir o Synchron antes da ativação, o Token fica em campo e bloqueia a skill 3: faça o Crimson igual e use Rumble + Crimson para chegar a ASSD + Formula.')]},
+{id:'F',cat:'Indo em segundo',n7:1,rec:1,title:'Quasar + Satellite (OTK)',goal:'Limpa o campo do oponente e ataca: Quasar (4000, 2 ataques), Satellite, Synchron e Trail.',intro:'Você vai em segundo e comprou: Stardust Trail, Spiritualism, 2 Forbidden Droplet e Droll. O oponente tem 2 monstros e 2 cartas setadas.',init:hand(['trail1','spirit1','drop1','droll1','drop2'],null,st=>{mk(st,'oppA','oA','om1');mk(st,'oppB','oB','om2');mk(st,'oppSet','oT1','os1',{face:'down'});mk(st,'oppSet','oT2','os2',{face:'down'})}),
+steps:[
+ H('Spiritualism','① Ative o Spiritualism. ② A carta setada dele volta para a mão. Não pode ser negado.',[{m:'spirit1',to:'gy',n:1},{m:'oT1',to:'ohand',n:2}]),
+ H('Forbidden Droplet','① Ative o Droplet. ② Mande o Droll ao GY como custo: como é monstro, ele não responde com efeito de monstro. ③ O Monstro A fica negado com ATK pela metade.',[{m:'drop1',to:'gy',n:1},{m:'droll1',to:'gy',n:2},{neg:'oA',n:3},{atk:['oA',1250]}]),
+ sSk3,sQ('eL'),sk2('trail1','drop2','Stardust Trail','Forbidden Droplet'),
+ H('Synchro: ASSD','① Synchron + Trail vão ao GY. ② Synchro Summon de <b>ASSD</b> (8). ③ O Trail gera um Token. ④ O ASSD revive o Formula.',[{m:'syn1',to:'gy',n:1},{m:'trail2',to:'gy',n:1},{m:'assd1',to:'m1',n:2},{k:'token',id:'tok1',to:'m2',from:'gy',n:3},{m:'fG',to:'m3',n:4}]),
+ H('Synchro: Satellite Warrior','① Formula (2) + ASSD (8) vão ao GY. ② Synchro Summon de <b>Satellite Warrior</b> (10). ③ Com 5 Synchros no seu GY, destrua as 3 cartas dele. O Satellite fica com 5500 de ATK.',[{m:'fG',to:'gy',n:1},{m:'assd1',to:'gy',n:1},{m:'satellite1',to:'m1',n:2},{m:'oA',to:'ogy',n:3},{m:'oB',to:'ogy',n:3},{m:'oT2',to:'ogy',n:3},{atk:['satellite1',5500]}],{tip:'Nibiru: as invocações até aqui são Quasar, ASSD, Token, Formula e Satellite (5). Mesmo que ele responda, a destruição do Satellite resolve. Guarde a negação do Quasar para o Nibiru.'}),
+ H('Synchron volta','① Tribute o Token. ② O Synchron volta. ③ O Trail volta junto. ④ Busque Majestic Mirage.',[{x:'tok1',n:1},{m:'syn1',to:'m2',n:2,o:{ban:1}},{m:'trail2',to:'m3',n:3,o:{ban:1}},{m:'mirage1',to:'hand',n:4}]),
+ H('Batalha','① O Quasar ataca direto: 4000 de dano e o LP dele zera. Ainda sobrariam o 2º ataque do Quasar, o Satellite, o Synchron e o Trail.',[{lp:-4000,from:'eL',n:1}],{end:'Sem starter na mão, a skill 3 ainda dá o Quasar: limpe com Droplet e Spiritualism e ataque duas vezes com 4000.'})]},
+{id:'G',cat:'Turno do oponente',n7:1,title:'Defendendo com a linha principal',goal:'Como cada peça do campo da linha principal age no turno do oponente.',intro:'Seu campo é o final da linha principal. Agora é o turno do oponente.',init:()=>clone(FIN.A),
+steps:[
+ H('Standby dele: vire a Mirage','① Ative a Majestic Mirage. Ela precisa estar virada antes de o Stardust ou o ASSD saírem do campo.',[{up:'mirage1',n:1}]),
+ H('O Quasar nega','① Ele invoca um monstro e ativa o efeito. ② O Quasar nega e destrói.',[{k:'oppA',id:'oA',to:'om1',from:'ohand',n:1},{act:'quasar1',n:2},{m:'oA',to:'ogy',n:2}],{chain:'Corrente: 1) efeito do monstro dele, 2) Quasar nega e destrói.'}),
+ H('O Stardust nega a destruição','① Ele ativa uma magia que destruiria suas cartas. ② O Stardust Dragon se tributa e nega. ③ A magia é destruída. ④ A Mirage traz o Stardust de volta.',[{k:'oppSp',id:'oS',to:'os1',from:'ohand',n:1},{m:'sd1',to:'gy',n:2},{m:'oS',to:'ogy',n:3},{m:'sd1',to:'m2',n:4}],{chain:'Corrente: 1) magia dele, 2) Stardust Dragon. Depois, a Mirage reage à saída do Stardust.'}),
+ H('Ele monta campo','① Ele invoca 2 monstros e seta 1 carta.',[{k:'oppB',id:'oB',to:'om1',from:'ohand',n:1},{k:'oppC',id:'oC',to:'om2',from:'ohand',n:1},{k:'oppSet',id:'oT',to:'os2',from:'ohand',n:1,o:{face:'down'}}]),
+ H('Formula: Satellite no turno dele','Efeito rápido do Formula na Main Phase dele. ① Formula (2) + ASSD (8) vão ao GY. ② Synchro Summon de <b>Satellite Warrior</b> (10). ③ Com 5 Synchros no GY, destrua as 3 cartas dele.',[{act:'fG',n:1},{m:'fG',to:'gy',n:1},{m:'assd1',to:'gy',n:1},{m:'satellite1',to:'eL',n:2},{m:'oB',to:'ogy',n:3},{m:'oC',to:'ogy',n:3},{m:'oT',to:'ogy',n:3},{atk:['satellite1',5500]}],{end:'Ele gastou 5 cartas e ficou sem campo. Você mantém Quasar, Stardust e Satellite, além de Shining e Droll na mão.'})]},
+{id:'H',cat:'Situação',n7:1,title:'Shamisen: dois Synchros no turno dele',goal:'Shamisen vira ASSD no turno do oponente, o ASSD revive o Formula e o Formula vira Satellite.',intro:'Situação montada para mostrar o efeito: Main Phase do oponente. Seu campo tem Quasar, Shamisen, Stardust Trail e Stardust Token; no GY estão Formula, Life Stream e 2 Signers.',init:()=>{const st=newDuel();move(st,'quasar1','eL');move(st,'shamisen1','m1');move(st,'trail2','m2');mk(st,'token','tok1','m3');mk(st,'formula','fG','gy');mk(st,'lsd','lsdF','gy');mk(st,'rda','sg1','gy');mk(st,'brd','sg2','gy');['ssd1','droll1'].forEach(i=>move(st,i,'hand'));OPP(st);return st},
+steps:[
+ H('O Quasar nega','① O Monstro A ativa um efeito. ② O Quasar nega e destrói.',[{act:'oA',n:1},{act:'quasar1',n:2},{m:'oA',to:'ogy',n:2}]),
+ H('Shamisen: Synchro no turno dele','Efeito rápido do Shamisen. ① Shamisen (3) + Trail (4) + Token (1) saem como material. ② Synchro Summon de <b>ASSD</b> (8).',[{act:'shamisen1',n:1},{m:'shamisen1',to:'gy',n:1},{m:'trail2',to:'gy',n:1},{x:'tok1',n:1},{m:'assd1',to:'m1',n:2}]),
+ H('O ASSD revive o Formula','① O ASSD entrou por Synchro: revive o <b>Formula Synchron</b> do GY.',[{m:'fG',to:'m2',n:1}]),
+ H('Formula: Satellite Warrior','Efeito rápido do Formula (outra corrente). ① Formula (2) + ASSD (8) vão ao GY. ② <b>Satellite Warrior</b> (10). ③ Com 6 Synchros no GY, destrua as 2 cartas dele.',[{act:'fG',n:1},{m:'fG',to:'gy',n:1},{m:'assd1',to:'gy',n:1},{m:'satellite1',to:'m1',n:2},{m:'oB',to:'ogy',n:3},{m:'oT',to:'ogy',n:3},{atk:['satellite1',4500]}]),
+ H('Seu turno: o Shamisen recicla','① Efeito do Shamisen no GY: devolva o ASSD ao Extra Deck. ② O Shamisen volta ao campo (banido ao sair). Ele é de novo um Tuner nível 3, e o ASSD pode ser feito outra vez.',[{m:'assd1',to:'extra',n:1},{m:'shamisen1',to:'m2',n:2,o:{ban:1}}],{end:'O Shamisen deu 2 Synchros no turno do oponente e ainda volta como Tuner. Com 1 só Stardust Dragon na lista, devolver Synchros ao Extra é o que permite repetir as jogadas.'})]},
+{id:'I',cat:'Situação',n7:1,title:'Phonon: sobras viram Satellite',goal:'Formula + Token + Wurm viram Phonon; Phonon no nível 2 + ASSD fazem Satellite Warrior.',intro:'Situação montada para mostrar o efeito: seu turno. Em campo estão ASSD, Formula Synchron, Stardust Token e Stardust Wurm.',init:()=>{const st=newDuel();move(st,'assd1','eL');mk(st,'formula','fG','m1');mk(st,'token','tok1','m2');move(st,'wurm1','m3');mk(st,'lsd','lsdF','gy');mk(st,'rda','sg1','gy');mk(st,'brd','sg2','gy');OPP(st);return st},
+steps:[
+ H('Synchro: Phonon Pulse Dragon','① Formula (2) + Token (1) + Wurm (1) saem como material. ② Synchro Summon de <b>Phonon Pulse Dragon</b> (4).',[{m:'fG',to:'gy',n:1},{x:'tok1',n:1},{m:'wurm1',to:'gy',n:1},{m:'phonon1',to:'m1',n:2}]),
+ H('Phonon declara nível 2','① O Phonon vira nível 2. No resto do turno, você só invoca fazendo Synchro com ele.',[{lv:['phonon1',2],n:1}]),
+ H('Synchro: Satellite Warrior','① Phonon (2) + ASSD (8) vão ao GY. ② <b>Satellite Warrior</b> (10). ③ Com 6 Synchros no GY, destrua as 3 cartas dele.',[{m:'phonon1',to:'gy',n:1},{m:'assd1',to:'gy',n:1},{m:'satellite1',to:'eL',n:2},{m:'oA',to:'ogy',n:3},{m:'oB',to:'ogy',n:3},{m:'oT',to:'ogy',n:3},{atk:['satellite1',5500]}],{tip:'Sem declarar nível, Phonon (4) + ASSD (8) = Crimson Dragon (12).',end:'Token e Wurm, que só serviriam de material para o Majestic, viraram um Tuner Synchro. Com o nível ajustado, o Phonon fecha 10 com qualquer Synchro nível 8.'})]}
+];
+const BUILT={},FIN={};
+function build(cb){let st=cb.init();const snaps=[clone(st)],arrows=[];cb.steps.forEach(s=>{for(const id in st.c)st.c[id].tg=0;const a=[];s.ops.forEach(op=>{const r=applyOp(st,op);if(r)a.push(r)});snaps.push(clone(st));arrows.push(a)});return{snaps,arrows}}
+COMBOS.forEach(cb=>{const b=build(cb);BUILT[cb.id]=b;FIN[cb.id]=b.snaps[b.snaps.length-1];cb.opp=b.snaps.some(st=>[...ZO,...ZOS].some(z=>st.z[z])||st.p.ogy.length||st.p.ohand.length)});
+
+/* ---------- desenho ---------- */
+function cardHTML(st,id,o={}){const c=st.c[id];if(!c)return'';const d=C[c.k];const cls=d.f==='syn'?'t-syn':d.f==='tok'?'t-tok':d.f==='op'?'t-op':d.t==='s'?'t-sp':d.t==='tr'?'t-tr':'t-eff';
+  const down=c.face==='down';const own=d.f!=='op';const lv=c.lv||d.lv;const img=IMG[c.k]&&!down;
+  const top=d.t==='m'?`<span class="lv${c.lv?' mod':''}">★${lv}</span>${d.tu?'<span class="tun">T</span>':''}`:`<span class="lv">${d.t==='s'?'MAGIA':'ARMAD.'}</span>`;
+  const atk=c.atk!=null?c.atk:d.a;const stt=d.t==='m'&&d.a!=null?`<span class="stt${c.atk!=null?' mod':''}">${atk}/${d.d}</span>`:'';
+  const mark=o.marks&&o.marks[id]?`<em class="mk">${o.marks[id]}</em>`:'';
+  const tag=c.tg?'<em class="tg">alvo</em>':c.neg?'<em class="tg ng">negado</em>':'';
+  const wc=['cw',c.pos==='def'&&ZONES.includes(o.zone)?'def':'',c.neg?'neg':'',o.marks&&o.marks[id]?'hl':'',o.sel&&o.sel.includes(id)?'sel':''].join(' ');
+  return`<div class="${wc}" data-id="${id}"><div class="cd ${cls}${img?' img':''}${d.s.length>8?' sm':''}${down?' down':''}${down&&own?' own':''}" title="${esc(d.n)}">${img?`<img src="assets/cards/sm/${IMG[c.k]}.jpg" alt="${esc(d.n)}" loading="lazy" draggable="false">`:''}${top}<span class="nm">${esc(d.s)}</span>${stt}</div>${mark}${tag}</div>`}
+function zoneHTML(st,z,lab,o,cls=''){const id=st.z[z];return`<div class="z ${cls}" data-z="${z}">${id?cardHTML(st,id,Object.assign({},o,{zone:z})):`<span class="zl">${lab}</span>`}</div>`}
+function pileHTML(st,z,lab,o){if(o.mini)return`<div class="z pile" data-z="${z}"></div>`;let ids=st.p[z];let n=ids.length;let inner='';
+  if(z==='deck'){n+=st.p.top.length;inner=n?`<div class="cw"><div class="cd t-eff down"></div></div>`:''}
+  else if(z==='extra'){inner=n?`<div class="cw"><div class="cd t-syn down"></div></div>`:''}
+  else if(z==='ohand'){inner=n?`<div class="cw"><div class="cd t-op down"></div></div>`:''}
+  else if(n){inner=cardHTML(st,ids[n-1],o)}
+  const topc=z==='deck'&&st.p.top.length?`<em class="tg">topo: ${esc(C[st.c[st.p.top[0]].k].s)}</em>`:'';
+  return`<div class="z pile${z[0]==='o'?' o':''}" data-z="${z}"${z==='deck'?' data-z2="top"':''}><span class="pl">${lab}</span>${inner}${n?`<span class="cnt">${n}</span>`:''}${topc}</div>`}
+function boardHTML(st,o={}){const opp=o.opp===true||(o.opp!==false&&(!o.mini||ZO.some(z=>st.z[z])||ZOS.some(z=>st.z[z])));
+  const op=opp?`${pileHTML(st,'ohand','MÃO OP.',o)}${zoneHTML(st,'os1','',o,'o')}${zoneHTML(st,'os2','',o,'o')}${zoneHTML(st,'os3','',o,'o')}<div class="z nob" data-z="olp"><div class="ctr"><span>OPONENTE<b>${st.olp}</b></span></div></div>
+   ${pileHTML(st,'ogy','GY OP.',o)}${zoneHTML(st,'om1','',o,'o')}${zoneHTML(st,'om2','',o,'o')}${zoneHTML(st,'om3','',o,'o')}<div class="z nob"></div>`:'';
+  const mid=`${pileHTML(st,'ban','BANIDAS',o)}${zoneHTML(st,'eL','ZONA EXTRA',o,'emz')}<div class="z nob"><div class="ctr"><span>SPEED<b>DUEL</b></span></div></div>${zoneHTML(st,'eR','ZONA EXTRA',o,'emz o')}<div class="z nob"></div>`;
+  const me=`${zoneHTML(st,'fz','CAMPO',o)}${zoneHTML(st,'m1','M1',o)}${zoneHTML(st,'m2','M2',o)}${zoneHTML(st,'m3','M3',o)}${pileHTML(st,'gy','GY',o)}
+   ${pileHTML(st,'extra','EXTRA',o)}${zoneHTML(st,'s1','S1',o)}${zoneHTML(st,'s2','S2',o)}${zoneHTML(st,'s3','S3',o)}${pileHTML(st,'deck','DECK',o)}`;
+  const hr=o.mini?'':`<div class="hr"><button class="skb" data-z="skill" type="button">SKILL</button><div class="hand" data-z="hand">${st.p.hand.map(id=>`<div class="hc">${cardHTML(st,id,o)}</div>`).join('')}</div><div class="lpb" data-z="lp"><small>VOCÊ</small>${st.lp}</div></div>`;
+  return`<div class="bd${o.mini?' mini':''}">${op}${mid}${me}</div>${hr}`}
+function finalNames(st){const f=[...ZM,'eL'].map(z=>st.z[z]).filter(Boolean).map(id=>C[st.c[id].k]);const s=ZS.map(z=>st.z[z]).filter(Boolean).map(id=>C[st.c[id].k]);
+  return`<b>Campo final:</b> ${f.map(d=>esc(d.n.replace(' Dragon','').replace('Accel Synchro Stardust','ASSD'))).join(' · ')||'nenhum monstro'}${s.length?` <span style="color:var(--mu)">| ${s.map(d=>esc(d.n)).join(', ')}</span>`:''}`}
+
+/* ---------- setas ---------- */
+function zr(bw,z){if(!z)return null;if(z==='top')z='deck';let el=bw.querySelector(`[data-z="${z}"]`);return el?el.getBoundingClientRect():null}
+function drawArrows(bw,list,pre){let svg=bw.querySelector('svg.arw');if(svg)svg.remove();if(!list||!list.length)return;const B=bw.getBoundingClientRect();
+  const P=r=>({x:r.left+r.width/2-B.left,y:r.top+r.height/2-B.top});let out='';const seen={};
+  list.forEach(a=>{if(!a.n||a.from==null)return;let r1=(pre&&pre[a.id]&&a.from!=='top')?pre[a.id]:zr(bw,a.from);const el=a.id&&bw.querySelector(`[data-id="${a.id}"]`);
+    let r2=(el&&a.to!=='gone'&&!(a.from==='top'&&a.to==='hand')&&a.to!=='olp')?el.getBoundingClientRect():zr(bw,a.to==='gone'?'gy':a.to);
+    if(a.from==='top'&&a.to==='hand')r2=zr(bw,'hand');if(!r1||!r2)return;let p1=P(r1),p2=P(r2);const dx=p2.x-p1.x,dy=p2.y-p1.y,L=Math.hypot(dx,dy);if(L<8)return;
+    const ux=dx/L,uy=dy/L;p2={x:p2.x-ux*10,y:p2.y-uy*10};const off=Math.min(40,L*.18)*((a.n%2)?1:-1);const cx=(p1.x+p2.x)/2-uy*off,cy=(p1.y+p2.y)/2+ux*off;
+    const mx=.25*p1.x+.5*cx+.25*p2.x,my=.25*p1.y+.5*cy+.25*p2.y;const key=Math.round(mx/14)+','+Math.round(my/14);const k2=seen[key]?1:0;seen[key]=1;
+    out+=`<g class="fade"><path class="${a.del?'d':''}" d="M${p1.x},${p1.y} Q${cx},${cy} ${p2.x},${p2.y}" marker-end="url(#ah)"/><circle cx="${mx+k2*12}" cy="${my+k2*12}" r="11"/><text x="${mx+k2*12}" y="${my+k2*12}">${a.n}</text></g>`});
+  bw.insertAdjacentHTML('beforeend',`<svg class="arw" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff4f3f" stroke="none"/></marker></defs>${out}</svg>`)}
+function rects(bw){const m={};bw.querySelectorAll('[data-id]').forEach(el=>m[el.dataset.id]=el.getBoundingClientRect());return m}
+function flip(bw,pre){bw.querySelectorAll('[data-id]').forEach(el=>{const r0=pre[el.dataset.id];if(!r0)return;const r1=el.getBoundingClientRect();const dx=r0.left-r1.left,dy=r0.top-r1.top;if(Math.abs(dx)<2&&Math.abs(dy)<2)return;
+  el.style.transition='none';el.style.transform=`translate(${dx}px,${dy}px)`;el.style.zIndex=7;requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition='';el.style.transform='';setTimeout(()=>el.style.zIndex='',520)}))})}
+function skillPop(bw,n){let p=bw.querySelector('.skp');if(!p){bw.insertAdjacentHTML('beforeend','<div class="skp" role="status"></div>');p=bw.querySelector('.skp')}
+  p.innerHTML=`<h4>SKILL · Yusei Fudo</h4><h3>Bonds of the Converging Stars · ${SK[n].h}</h3><p>${SK[n].x}</p>`;p.classList.add('on');clearTimeout(p._t);p._t=setTimeout(()=>p.classList.remove('on'),2600);p.onclick=()=>p.classList.remove('on')}
+
+/* ---------- inspetor e folhas ---------- */
+function sheet(title,html,onMount){closeSheet();document.body.insertAdjacentHTML('beforeend',`<div class="sh" id="sh"><div class="shb" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${html}<button class="b" type="button" data-close>Fechar</button></div></div>`);
+  const sh=$('#sh');sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('[data-close]'))closeSheet()});if(onMount)onMount(sh)}
+function closeSheet(){const s=$('#sh');if(s)s.remove()}
+function actions(title,list,sub){sheet(title,`${sub?`<p>${sub}</p>`:''}<div class="act">${list.map((a,i)=>`<button class="b" type="button" data-i="${i}"${a[2]?' disabled':''}>${esc(a[0])}${a[2]?` <small style="color:var(--mu)">(${esc(a[2])})</small>`:''}</button>`).join('')}</div>`,sh=>{sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const f=list[+b.dataset.i][1];closeSheet();f()})})}
+function inspect(st,id){const c=st.c[id];const d=C[c.k];const ty=d.t==='s'?'Magia':d.t==='tr'?'Armadilha':d.f==='syn'?(d.tu?'Synchro Tuner':'Synchro'):d.f==='tok'?'Token':d.tu?'Monstro Tuner':'Monstro de efeito';
+  sheet(d.n,`<div class="insp">${IMG[c.k]?`<img class="big" src="assets/cards/${IMG[c.k]}.jpg" alt="${esc(d.n)}">`:`<div class="tile">${cardHTML({c:{[id]:Object.assign({},c,{face:'up',pos:'atk',tg:0,neg:0})}},id)}</div>`}<div><dl>${PT[c.k]?`<dt>Em português</dt><dd>${esc(PT[c.k])}</dd>`:''}<dt>Tipo</dt><dd>${ty}</dd>${d.t==='m'?`<dt>Nível</dt><dd>${c.lv?c.lv+' (alterado; original '+d.lv+')':d.lv}</dd><dt>ATK/DEF</dt><dd>${d.a}/${d.d}</dd><dt>Atributo</dt><dd>${d.at||'—'} · ${d.r||''}</dd>`:''}${d.lim?`<dt>Lista</dt><dd>${d.lim}</dd>`:''}</dl><p style="margin-top:8px;color:var(--ink)">${esc(d.x)}</p>${d.f!=='op'&&d.f!=='tok'?`<p style="margin-top:8px"><a href="https://www.duellinksmeta.com/cards/${encodeURIComponent(d.n)}" target="_blank" rel="noopener">Abrir no Duel Links Meta</a></p>`:''}</div></div>`)}
+function toast(msg){let t=$('#toast');if(t)t.remove();document.body.insertAdjacentHTML('beforeend',`<div class="toast" id="toast" role="status">${esc(msg)}</div>`);t=$('#toast');setTimeout(()=>t&&t.remove(),2800)}
+
+/* ---------- início ---------- */
+function renderHome(){const cats=['Indo primeiro','Indo em segundo','Turno do oponente','Situação'];
+  $('#home').innerHTML=cats.map(cat=>`<div class="grp"><h2>${cat==='Situação'?'Situações: Shamisen e Phonon':cat}</h2><div class="cards">${COMBOS.filter(c=>c.cat===cat).map(cb=>`<button class="cc" type="button" data-go="${cb.id}"><div class="tagr">${cb.rec?'<span class="tag rec">Comece por aqui</span>':''}${cb.n7?'<span class="tag n7">Lista do N7aster</span>':'<span class="tag">Variante</span>'}<span class="tag">${cb.steps.length} passos</span></div><h3>${esc(cb.title)}</h3><p>${esc(cb.goal)}</p><div class="mb">${boardHTML(FIN[cb.id],{mini:1})}</div><div class="fl">${finalNames(FIN[cb.id])}</div></button>`).join('')}</div></div>`).join('');
+  $('#home').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{location.hash='combo-'+b.dataset.go})}
+
+/* ---------- tutorial ---------- */
+const T={cb:null,k:-1,auto:null};
+const bw=$('#bw');
+function openCombo(id){const cb=COMBOS.find(c=>c.id===id);if(!cb){location.hash='inicio';return}T.cb=cb;stopAuto();show(-1,false)}
+function show(k,anim){const cb=T.cb,data=BUILT[cb.id];k=Math.max(-1,Math.min(cb.steps.length-1,k));const pre=anim?rects(bw):null;T.k=k;
+  const st=data.snaps[k+1];const arr=k>=0?data.arrows[k]:[];const marks={};arr.forEach(a=>{if(a.id&&a.n)marks[a.id]=a.n});
+  const keep=bw.querySelector('.skp');bw.innerHTML=boardHTML(st,{marks,opp:cb.opp});if(keep)bw.appendChild(keep);
+  drawArrows(bw,arr,pre);if(anim&&pre)flip(bw,pre);
+  if(anim&&k>=0&&cb.steps[k].skill)skillPop(bw,cb.steps[k].skill);
+  bw.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>inspect(st,el.dataset.id));renderPanel()}
+function renderPanel(){const cb=T.cb,k=T.k,N=cb.steps.length,s=cb.steps[k];const fin=FIN[cb.id];
+  let body;if(k<0)body=`<div class="stp"><span class="k">Antes de começar</span><h3>Situação inicial</h3><p>${esc(cb.intro)}</p></div><div class="fin"><h3>Onde você vai chegar</h3><div class="mb">${boardHTML(fin,{mini:1})}</div><p class="fl" style="margin:8px 0 0">${finalNames(fin)}</p></div>`;
+  else body=`<div class="stp"><span class="k">Passo ${k+1} de ${N}</span><h3>${esc(s.t)}</h3><p>${s.d}</p>${s.chain?`<div class="chain">${esc(s.chain)}</div>`:''}${s.tip?`<div class="tip">${esc(s.tip)}</div>`:''}</div>${k===N-1?`<div class="fin"><h3>Campo final</h3><p class="fl" style="margin:0 0 6px">${finalNames(fin)}</p>${s.end?`<p style="margin:0">${esc(s.end)}</p>`:''}</div>`:''}`;
+  $('#pn').innerHTML=`<div class="tagr"><span class="tag">${esc(cb.cat)}</span>${cb.n7?'<span class="tag n7">Lista do N7aster</span>':'<span class="tag">Variante</span>'}</div><h2>${esc(cb.title)}</h2><p class="goal">${esc(cb.goal)}</p>${body}
+   <div class="ctl"><button class="b" type="button" data-c="prev"${k<0?' disabled':''}>Anterior</button><button class="b pri" type="button" data-c="next"${k>=N-1?' disabled':''}>${k<0?'Começar':'Próximo'}</button><button class="b" type="button" data-c="auto">${T.auto?'Pausar':'Tocar sozinho'}</button><button class="b" type="button" data-c="reset">Reiniciar</button></div>
+   <ol class="sl">${cb.steps.map((x,i)=>`<li class="${i===k?'on':i<k?'done':''}"><button type="button" data-j="${i}">${esc(x.t)}</button></li>`).join('')}</ol>
+   <div class="ctl" style="position:static"><button class="b" type="button" data-c="train">Treinar esta mão no campo livre</button><a class="b" style="display:inline-flex;align-items:center;text-decoration:none" href="#inicio">Outros combos</a></div>`;
+  $('#pn').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>ctl(b.dataset.c));$('#pn').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{stopAuto();show(+b.dataset.j,false)})}
+function ctl(c){if(c==='next'){show(T.k+1,true)}else if(c==='prev'){stopAuto();show(T.k-1,false)}else if(c==='reset'){stopAuto();show(-1,false)}else if(c==='auto'){if(T.auto)stopAuto();else{T.auto=setInterval(()=>{if(T.k>=T.cb.steps.length-1){stopAuto();renderPanel();return}show(T.k+1,true)},2700);show(T.k+1,true)}}else if(c==='train'){stopAuto();SB.st=clone(BUILT[T.cb.id].snaps[0]);SB.undo=[];SB.mode=null;location.hash='livre';toast('Mão e campo do começo de "'+T.cb.title+'" carregados.')}}
+function stopAuto(){if(T.auto){clearInterval(T.auto);T.auto=null}}
+let lastW=0;const roT=new ResizeObserver(()=>{const w=bw.clientWidth;if(Math.abs(w-lastW)<2)return;lastW=w;if(T.cb&&!$('#v-combo').hidden){const data=BUILT[T.cb.id];drawArrows(bw,T.k>=0?data.arrows[T.k]:[],null)}});roT.observe(bw);
+document.addEventListener('keydown',e=>{if($('#v-combo').hidden||$('#sh'))return;if(e.key==='ArrowRight')ctl('next');if(e.key==='ArrowLeft')ctl('prev')});
+
+/* ---------- campo livre ---------- */
+const SB={st:null,undo:[],mode:null,sel:[],pick:null};
+const sbw=$('#sbw');
+function sbNew(){const st=newDuel();shuffle(st.p.deck);for(let i=0;i<4;i++)st.p.hand.push(st.p.deck.pop());SB.st=st;SB.undo=[];SB.mode=null;SB.sel=[];sbRender()}
+function sbDo(fn){SB.undo.push(clone(SB.st));if(SB.undo.length>80)SB.undo.shift();fn(SB.st);sbRender()}
+const free=(st,list)=>list.filter(z=>!st.z[z]);
+function freeFor(st,d){return d.f==='syn'?[...free(st,ZM),...free(st,['eL'])]:free(st,ZM)}
+function pick(zones,cb,msg){if(!zones.length){toast('Não há zona livre.');return}SB.pick={zones,cb,msg:msg||'Escolha a zona'};sbRender()}
+function draw(st){if(st.p.top.length){st.p.hand.push(st.p.top.pop());return true}if(!st.p.deck.length)return false;st.p.hand.push(st.p.deck.pop());return true}
+function sbRender(){const st=SB.st;sbw.innerHTML=boardHTML(st,{sel:SB.sel,opp:true});
+  if(SB.pick)SB.pick.zones.forEach(z=>{const el=sbw.querySelector(`[data-z="${z}"]`);if(el)el.classList.add('pick')});
+  const bar=$('#sbbar');
+  if(SB.pick)bar.innerHTML=`<div class="bar"><b>${esc(SB.pick.msg)}</b><span>As zonas possíveis estão marcadas no campo.</span><div class="row"><button class="b sm" type="button" id="pkx">Cancelar</button></div></div>`;
+  else if(SB.mode==='syn'){const ms=SB.sel;const sum=ms.reduce((s,id)=>s+(st.c[id].lv||C[st.c[id].k].lv||0),0);const tu=ms.filter(id=>C[st.c[id].k].tu).length;const cand=[...new Set(st.p.extra)].filter(id=>synOK(st,ms,C[st.c[id].k]));
+    bar.innerHTML=`<div class="bar"><b>Synchro: toque nos materiais em campo</b><span>${ms.length} material(is) · nível total ${sum} · ${tu} Tuner(s)</span><div class="row">${cand.length?cand.map(id=>`<button class="b sm pri" type="button" data-sy="${id}">${esc(C[st.c[id].k].n)}</button>`).join(''):'<span style="color:var(--mu)">Nenhum Synchro possível com esses materiais.</span>'}</div><div class="row"><button class="b sm" type="button" id="syx">Cancelar</button></div></div>`}
+  else bar.innerHTML='';
+  $('#sbstat').innerHTML=`Invocações neste turno: <b>${st.cnt}</b> (Nibiru a partir de 5) · Normal Summon: <b>${st.ns?'usado':'livre'}</b> · Skill: efeito 2 <b>${st.used[2]?'usado':'livre'}</b>, efeito 3 <b>${st.used[3]?'usado':'livre'}</b> · LP <b>${st.lp}</b> x <b>${st.olp}</b>`;
+  const pk=$('#pkx');if(pk)pk.onclick=()=>{SB.pick=null;sbRender()};const sx=$('#syx');if(sx)sx.onclick=()=>{SB.mode=null;SB.sel=[];sbRender()};
+  bar.querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>synDo(b.dataset.sy));
+  sbw.onclick=e=>{const zEl=e.target.closest('[data-z]');const cEl=e.target.closest('[data-id]');
+    if(SB.pick){if(zEl&&SB.pick.zones.includes(zEl.dataset.z)){const p=SB.pick;SB.pick=null;p.cb(zEl.dataset.z)}return}
+    if(zEl&&zEl.dataset.z==='skill'){skillMenu();return}
+    if(SB.mode==='syn'){if(cEl&&onF(where(st,cEl.dataset.id))&&C[st.c[cEl.dataset.id].k].t==='m'){const id=cEl.dataset.id;SB.sel=SB.sel.includes(id)?SB.sel.filter(x=>x!==id):[...SB.sel,id];sbRender()}return}
+    if(zEl&&zEl.classList.contains('pile')&&!(cEl&&zEl.dataset.z==='hand')){pileMenu(zEl.dataset.z);return}
+    if(cEl){cardMenu(cEl.dataset.id)}}}
+function synOK(st,ids,d){if(!d.sy||!ids.length)return false;if(['no','js'].includes(d.sy.tu))return false;const ms=ids.map(id=>({c:st.c[id],d:C[st.c[id].k]}));
+  const sum=ms.reduce((s,x)=>s+(x.c.lv||x.d.lv||0),0);if(sum!==d.lv)return false;
+  const isT=x=>!!x.d.tu,isS=x=>x.d.f==='syn';const tun=ms.filter(isT),non=ms.filter(x=>!isT(x));
+  if(d.sy.tu==='mj')return ms.length===3&&tun.length===1&&tun[0].c.k==='cwd'&&non.some(x=>x.c.k==='sd')&&non.length===2;
+  if(ms.some(x=>x.c.k==='cwd'))return false;
+  if(tun.length!==1)return false;if(d.sy.tu==='ts'&&!isS(tun[0]))return false;
+  if(non.length<(d.sy.min||1))return false;if(d.sy.max&&non.length>d.sy.max)return false;
+  if(d.sy.nt==='s'&&!non.every(isS))return false;if(d.sy.nt==='sdn')return non.length===1&&non[0].c.k==='sd';return true}
+function synDo(xid){const st=SB.st;const ms=SB.sel.slice();const zs=[...ZM.filter(z=>!st.z[z]||ms.includes(st.z[z])),...(!st.z.eL||ms.includes(st.z.eL)?['eL']:[])];
+  pick(zs,z=>{sbDo(s=>{ms.forEach(id=>move(s,id,'gy'));move(s,xid,z);s.cnt++});SB.mode=null;SB.sel=[];sbRender();
+    if(SB.st.c[xid].k==='phonon')actions('Phonon: declarar nível?',[['Não declarar (fica nível 4)',()=>{}],['Nível 1',()=>sbDo(s=>s.c[xid].lv=1)],['Nível 2',()=>sbDo(s=>s.c[xid].lv=2)],['Nível 3',()=>sbDo(s=>s.c[xid].lv=3)]],'Se declarar, no resto do turno você só invoca fazendo Synchro com o Phonon.')},'Escolha a zona do '+C[st.c[xid].k].n)}
+function cardMenu(id){const st=SB.st,c=st.c[id],d=C[c.k],w=where(st,id),A=[];const mon=d.t==='m';
+  const ss=(o={})=>pick(freeFor(st,d),z=>sbDo(s=>{move(s,id,z,o);s.cnt++}));
+  if(d.f==='op'){A.push(['Destruir',()=>sbDo(s=>move(s,id,'ogy'))],['Negar / tirar negação',()=>sbDo(s=>s.c[id].neg=s.c[id].neg?0:1)],['Remover do jogo',()=>sbDo(s=>{detach(s,id);delete s.c[id]})])}
+  else if(w==='hand'){if(mon){A.push(['Normal Summon',()=>pick(free(st,ZM),z=>sbDo(s=>{move(s,id,z);s.ns=1;s.cnt++})),st.ns?'já usado':''],['Special Summon',()=>ss()],['Special Summon (banir ao sair)',()=>ss({ban:1})],['Setar em defesa',()=>pick(free(st,ZM),z=>sbDo(s=>move(s,id,z,{face:'down',pos:'def'})))])}
+    else{A.push(['Ativar',()=>pick(free(st,ZS),z=>sbDo(s=>move(s,id,z)))],['Setar',()=>pick(free(st,ZS),z=>sbDo(s=>move(s,id,z,{face:'down'})))])}
+    A.push(['Mandar ao GY',()=>sbDo(s=>move(s,id,'gy'))],['Banir',()=>sbDo(s=>move(s,id,'ban'))],['Voltar ao Deck',()=>sbDo(s=>{move(s,id,'deck');shuffle(s.p.deck)})],['Colocar no topo do Deck',()=>sbDo(s=>move(s,id,'top'))])}
+  else if(onF(w)){if(mon){A.push(['Mandar ao GY / tributar',()=>sbDo(s=>move(s,id,'gy'))],['Mudar posição',()=>sbDo(s=>s.c[id].pos=s.c[id].pos==='atk'?'def':'atk')]);if(c.face==='down')A.push(['Virar para cima',()=>sbDo(s=>s.c[id].face='up')]);
+      A.push(['Mudar nível',()=>actions('Nível de '+d.n,[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>[String(n),()=>sbDo(s=>s.c[id].lv=n===d.lv?null:n)]))],['Negar / tirar negação',()=>sbDo(s=>s.c[id].neg=s.c[id].neg?0:1)],['Mover de zona',()=>pick(freeFor(st,d),z=>sbDo(s=>{s.z[where(s,id)]=null;s.z[z]=id}))])}
+    else{if(c.face==='down')A.push(['Ativar (virar)',()=>sbDo(s=>s.c[id].face='up')]);A.push(['Mandar ao GY',()=>sbDo(s=>move(s,id,'gy'))])}
+    if(d.f!=='tok'){A.push(['Voltar à mão',()=>sbDo(s=>move(s,id,'hand'))]);if(d.ex)A.push(['Voltar ao Extra Deck',()=>sbDo(s=>move(s,id,'extra'))]);A.push(['Banir',()=>sbDo(s=>move(s,id,'ban'))])}}
+  else if(w==='gy'||w==='ban'){if(mon){A.push(['Special Summon',()=>ss()],['Special Summon (banir ao sair)',()=>ss({ban:1})],['Special Summon em defesa',()=>ss({pos:'def'})])}
+    if(!d.ex)A.push(['Adicionar à mão',()=>sbDo(s=>move(s,id,'hand'))]);if(d.ex)A.push(['Voltar ao Extra Deck',()=>sbDo(s=>move(s,id,'extra'))]);A.push(w==='gy'?['Banir',()=>sbDo(s=>move(s,id,'ban'))]:['Mandar ao GY',()=>sbDo(s=>move(s,id,'gy'))])}
+  else if(w==='extra'){A.push(['Special Summon por efeito (ex.: Crimson)',()=>ss()],['Mandar ao GY',()=>sbDo(s=>move(s,id,'gy'))])}
+  else if(w==='deck'||w==='top'){A.push(['Adicionar à mão',()=>sbDo(s=>move(s,id,'hand'))]);if(mon)A.push(['Special Summon',()=>ss()]);A.push(['Mandar ao GY',()=>sbDo(s=>move(s,id,'gy'))],['Colocar no topo',()=>sbDo(s=>move(s,id,'top'))])}
+  A.push(['Ver carta',()=>inspect(st,id)]);actions(d.n,A,{hand:'Na mão',gy:'No GY',ban:'Banida',extra:'No Extra Deck',deck:'No Deck',top:'No topo do Deck'}[w]||(onF(w)?'Em campo':''))}
+function pileMenu(z){const st=SB.st;if(z==='ohand'||z==='ogy'){sheet(z==='ohand'?'Mão do oponente':'GY do oponente',`<p>${st.p[z].length} carta(s).</p>`);return}
+  const ids=z==='deck'?[...st.p.top,...st.p.deck]:st.p[z].slice();
+  const grid=`<div class="tgrid">${(z==='deck'?ids.slice().sort((a,b)=>C[st.c[a].k].n.localeCompare(C[st.c[b].k].n)):ids.slice().reverse()).map(id=>`<div class="tile" data-t="${id}">${cardHTML(st,id)}</div>`).join('')}</div>`;
+  const head=z==='deck'?`<div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><button class="b sm pri" type="button" data-dk="draw">Comprar 1</button><button class="b sm" type="button" data-dk="shuf">Embaralhar</button></div><p>Toque numa carta para buscá-la, invocá-la ou mandá-la ao GY.</p>`:'<p>Toque numa carta para ver as ações.</p>';
+  sheet({deck:'Deck',extra:'Extra Deck',gy:'Cemitério (GY)',ban:'Banidas'}[z]+` (${ids.length})`,head+(ids.length?grid:'<p>Vazio.</p>'),sh=>{sh.querySelectorAll('[data-t]').forEach(t=>t.onclick=()=>{closeSheet();cardMenu(t.dataset.t)});
+    sh.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{closeSheet();if(b.dataset.dk==='draw')sbDo(s=>{if(!draw(s))toast('Deck vazio.')});else sbDo(s=>{if(s.p.top.length)s.p.deck.push(s.p.top.pop());shuffle(s.p.deck)})})})}
+function selectN(title,sub,ids,n,cb){const st=SB.st;let on=[];sheet(title,`<p>${esc(sub)}</p><div class="tgrid">${ids.map(id=>`<div class="tile" data-t="${id}">${cardHTML(st,id)}</div>`).join('')}</div><button class="b pri" type="button" id="selok" disabled>Confirmar</button>`,sh=>{
+  sh.querySelectorAll('[data-t]').forEach(t=>t.onclick=()=>{const id=t.dataset.t;on=on.includes(id)?on.filter(x=>x!==id):on.length<n?[...on,id]:on;sh.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',on.includes(x.dataset.t)));$('#selok').disabled=on.length!==n});
+  $('#selok').onclick=()=>{closeSheet();cb(on)}})}
+function skillMenu(){const st=SB.st;const crim=[...ZM,'eL'].some(z=>st.z[z]&&st.c[st.z[z]].k==='crimson');const opp=ZO.some(z=>st.z[z]);
+  const r2=st.used[2]?'já usado':!st.p.hand.some(i=>['trail','syn','ssd'].includes(st.c[i].k))?'precisa de Trail, Synchron ou Shining na mão':st.p.hand.length<2?'precisa de 2 cartas na mão':'';
+  const r3=st.used[3]?'já usado':!(crim||opp)?'precisa de Crimson em campo ou monstro do oponente':free(st,ZM).length<3?'precisa de 3 zonas de monstro livres':'';
+  actions('Bonds of the Converging Stars',[['Efeito 2: jogar 2 Stardust nível 4',sk2Flow,r2],['Efeito 3: Signers para o Quasar',sk3Do,r3],['Ver o texto da skill',()=>sheet('Bonds of the Converging Stars',`<p><b>Efeito 1:</b> no começo do duelo, 5 Synchros entram no Extra Deck (Stardust Dragon, Accel Synchro Stardust Dragon, Shooting Star Dragon, Formula Synchron, Junk Warrior). Você só pode invocar Dragon Synchros, Synchros "Warrior", monstros "Junk" ou "Stardust" e Tuners.</p><p><b>Efeito 2:</b> ${SK[2].x}</p><p><b>Efeito 3:</b> ${SK[3].x}</p><p>Os efeitos 2 e 3 são 1 vez por duelo cada.</p>`)]],'Skill do Yusei Fudo.')}
+function sk2Flow(){const st=SB.st;selectN('Efeito 2: custo','Escolha 2 cartas da mão para embaralhar. Uma delas precisa ser Stardust Trail, Stardust Synchron ou Shining.',st.p.hand.slice(),2,cost=>{
+  if(!cost.some(i=>['trail','syn','ssd'].includes(st.c[i].k))){toast('Uma das cartas precisa ser Stardust Trail, Stardust Synchron ou Shining.');return}
+  const pool=[...st.p.top,...st.p.deck,...cost].filter(i=>['trail','syn'].includes(st.c[i].k));
+  if(free(st,ZM).length<2){toast('Precisa de 2 zonas de monstro livres.');return}
+  selectN('Efeito 2: jogar','Escolha 2 monstros "Stardust" nível 4 do Deck para jogar no campo.',pool,2,pl=>{sbDo(s=>{cost.forEach(i=>move(s,i,'deck'));const zs=free(s,ZM);pl.forEach((i,j)=>move(s,i,zs[j]));const sh=[...s.p.top,...s.p.deck].find(i=>s.c[i].k==='ssd');if(sh)move(s,sh,'hand');mk(s,'formula','fx'+(++s.seq),'gy');mk(s,'jc','jx'+(++s.seq),'gy');s.used[2]=1;if(s.p.top.length)s.p.deck.push(s.p.top.pop());shuffle(s.p.deck)});skillPop(sbw,2)})})}
+function sk3Do(){sbDo(s=>{const zs=free(s,ZM);const pool=shuffle(['rda','brd','bwd','afd']);mk(s,'lsd','lx'+(++s.seq),zs[0]);mk(s,pool[0],'gx'+(++s.seq),zs[1],{lv:2});mk(s,pool[1],'gx'+(++s.seq),zs[2],{lv:2});s.used[3]=1});skillPop(sbw,3)}
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,st=SB.st;
+  if(a==='new')sbNew();else if(a==='draw')sbDo(s=>{if(!draw(s))toast('Deck vazio.')});else if(a==='undo'){if(SB.undo.length){SB.st=SB.undo.pop();SB.pick=null;sbRender()}else toast('Nada para desfazer.')}
+  else if(a==='syn'){SB.pick=null;SB.mode=SB.mode==='syn'?null:'syn';SB.sel=[];sbRender()}
+  else if(a==='tok')pick(free(st,ZM),z=>sbDo(s=>{mk(s,'token','tk'+(++s.seq),z);s.cnt++}),'Escolha a zona do Stardust Token');
+  else if(a==='turn')sbDo(s=>{s.ns=0;s.cnt=0;for(const id in s.c)s.c[id].neg=0});
+  else if(a==='opp')pick(free(st,ZO),z=>sbDo(s=>mk(s,'oppA','ox'+(++s.seq),z)),'Escolha a zona do monstro do oponente')});
+
+/* ---------- deck e variantes ---------- */
+function tiles(el,keys){const st=blank();el.innerHTML=keys.map((k,i)=>{addI(st,'v'+el.id+i,k);return`<div class="tile" data-k="${'v'+el.id+i}">${cardHTML(st,'v'+el.id+i)}</div>`}).join('');el.querySelectorAll('[data-k]').forEach(t=>t.onclick=()=>inspect(st,t.dataset.k))}
+tiles($('#dlMain'),MAIN);tiles($('#dlExtra'),EXTRA);tiles($('#dlSkill'),SKX);
+(()=>{const st=blank();addI(st,'pS','shamisen');addI(st,'pP','phonon');$('#pairSham').innerHTML=`<div class="tile">${cardHTML(st,'pS')}</div><p>Nível 3 · Tuner Synchro · 1600/1200</p>`;$('#pairPho').innerHTML=`<div class="tile">${cardHTML(st,'pP')}</div><p>Nível 4 · Tuner Synchro Dragão · 1900/800</p>`;
+  $('#pairSham .tile').onclick=()=>inspect(st,'pS');$('#pairPho .tile').onclick=()=>inspect(st,'pP')})();
+
+$('#nmt').onclick=()=>{const on=document.body.classList.toggle('nonames');$('#nmt').textContent='Nomes nas cartas: '+(on?'não':'sim');$('#nmt').setAttribute('aria-pressed',String(!on));try{localStorage.setItem('nomes',on?'0':'1')}catch(e){}};
+try{if(localStorage.getItem('nomes')==='0'){document.body.classList.add('nonames');$('#nmt').textContent='Nomes nas cartas: não';$('#nmt').setAttribute('aria-pressed','false')}}catch(e){}
+/* ---------- rotas ---------- */
+function route(){const h=(location.hash||'#inicio').slice(1);closeSheet();let v=h.startsWith('combo-')?'combo':h;if(!['inicio','combo','livre','porque','variantes'].includes(v))v='inicio';
+  document.querySelectorAll('section[id^="v-"]').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='combo'&&a.dataset.v==='inicio')));
+  if(v!=='combo')stopAuto();if(v==='combo')openCombo(h.slice(6));if(v==='livre'){if(!SB.st)sbNew();else sbRender()}window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+function start(data){if(data&&data.sb)SB.st=data.sb;renderHome();route()}
+window.claude?.hot?.snapshot?.(()=>({sb:SB.st}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
